@@ -1,0 +1,3146 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>香港硬幣與紙幣：四大核心視覺闖關訓練營</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(145deg, #f0f9ff 0%, #fefce8 52%, #fff7ed 100%);
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-size: 16px;
+    }
+
+    /* 立體按鈕點擊感 */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    /* 彈出動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 左右搖晃（錯誤或放不下） */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-9px); }
+      40% { transform: translateX(9px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.42s ease-in-out;
+    }
+
+    /* 十格盒滿十角金光閃爍 */
+    @keyframes goldGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7), 0 8px 20px rgba(245, 158, 11, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(245, 158, 11, 0), 0 12px 28px rgba(245, 158, 11, 0.6);
+      }
+    }
+    .full-box-glow {
+      animation: goldGlow 1.2s infinite ease-in-out;
+    }
+
+    /* 紅色斜紋溢出預覽 */
+    .overflow-stripes {
+      background: repeating-linear-gradient(
+        -45deg,
+        #ef4444,
+        #ef4444 8px,
+        #fca5a5 8px,
+        #fca5a5 16px
+      );
+    }
+
+    /* 小槌仔游標提示 */
+    .hammer-cursor {
+      cursor: crosshair;
+    }
+    @keyframes hammerPulse {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(-14deg) scale(1.08); }
+    }
+    .hammer-active-ring {
+      box-shadow: 0 0 0 3px #f59e0b, 0 6px 16px rgba(245, 158, 11, 0.35);
+    }
+    .hammer-icon-anim {
+      display: inline-block;
+      animation: hammerPulse 0.9s infinite ease-in-out;
+    }
+
+    /* 天秤橫樑平滑傾斜 */
+    .scale-beam {
+      transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
+      transform-origin: center center;
+    }
+    .scale-pan-hang {
+      transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
+      transform-origin: top center;
+    }
+
+    /* 慶祝彩紙 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      z-index: 120;
+      pointer-events: none;
+      animation: confettiFall 2.2s linear forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- 防胡亂連撳 3 秒冷卻遮罩 -->
+  <div id="cooldownOverlay" class="hidden fixed inset-0 z-[110] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-rose-400 animate-pop space-y-4">
+      <div class="text-6xl">🛑</div>
+      <h3 class="text-2xl font-black text-rose-700">請先停一停！</h3>
+      <p class="text-base sm:text-lg font-bold text-slate-700 leading-relaxed">
+        胡亂猜測不會獲得答案，請仔細觀察畫面上的視覺格子再作答。
+      </p>
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-rose-100 border-4 border-rose-400 text-3xl font-black text-rose-700" id="cooldownTimerText">
+        3
+      </div>
+    </div>
+  </div>
+
+  <!-- 荒謬大數／錯誤視覺反饋彈窗（永不直接派答案） -->
+  <div id="visualFeedbackModal" class="hidden fixed inset-0 z-[95] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-4 border-amber-400 animate-pop space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="text-4xl" id="vfIcon">⚠️</span>
+        <h3 class="text-xl sm:text-2xl font-black text-slate-800" id="vfTitle">請觀察視覺提示！</h3>
+      </div>
+      <div id="vfVisualArea" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-center"></div>
+      <p id="vfMessage" class="text-base sm:text-lg font-bold text-slate-700 leading-relaxed"></p>
+      <button id="vfCloseBtn" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black text-lg py-3 rounded-2xl shadow-md btn-3d cursor-pointer">
+        我明白了，再觀察一次
+      </button>
+    </div>
+  </div>
+
+  <!-- 過關星星鼓勵彈窗 -->
+  <div id="winModal" class="hidden fixed inset-0 z-[90] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-emerald-400 animate-pop space-y-4">
+      <div class="text-6xl">🌟</div>
+      <h3 class="text-2xl sm:text-3xl font-black text-emerald-800">答對了！獲得 1 顆星星！</h3>
+      <p id="winPraiseText" class="text-base sm:text-lg font-bold text-slate-700 leading-relaxed"></p>
+      <div id="winVisualSummary" class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2"></div>
+      <div class="flex gap-3 pt-2">
+        <button id="winReplayBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black py-3 rounded-2xl btn-3d cursor-pointer text-base">
+          重做本題
+        </button>
+        <button id="winNextBtn" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black py-3 rounded-2xl shadow-lg btn-3d cursor-pointer text-base">
+          下一題 ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 家長自訂題目彈窗（第二關專用） -->
+  <div id="parentModal" class="hidden fixed inset-0 z-[95] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-indigo-200 animate-pop space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-xl font-black text-indigo-800 flex items-center gap-2">
+          <span>👨‍👩‍👦</span> 家長自訂最少付幣題目
+        </h3>
+        <button id="closeParentModalBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <p class="text-base font-bold text-slate-600">
+        輸入工作紙或測驗卷上的金額，即可讓學生以雙軌刻度槽及微步驟方式練習。
+      </p>
+      <div>
+        <label class="block text-sm font-black text-slate-700 mb-1">貨品名稱（選填）</label>
+        <input id="customItemName" type="text" placeholder="例如：故事書、原子筆" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-base font-bold outline-none" />
+      </div>
+      <div id="parentCoinBox" class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-black text-blue-700 mb-1">元（0 至 30 元）</label>
+          <input id="customDollars" type="number" min="0" max="30" value="9" class="w-full border-2 border-blue-200 focus:border-blue-500 rounded-xl px-3 py-2.5 text-xl font-black text-center outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-black text-orange-700 mb-1">角（0 至 9 角）</label>
+          <input id="customCents" type="number" min="0" max="9" value="9" class="w-full border-2 border-orange-200 focus:border-orange-500 rounded-xl px-3 py-2.5 text-xl font-black text-center outline-none" />
+        </div>
+      </div>
+      <div id="parentNoteBox" class="hidden">
+        <label class="block text-sm font-black text-emerald-700 mb-1">紙幣金額（10 元至 2000 元，須為 10 的倍數）</label>
+        <input id="customNoteAmt" type="number" step="10" min="10" max="2000" value="290" class="w-full border-2 border-emerald-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xl font-black text-center outline-none" />
+      </div>
+      <p id="parentError" class="hidden text-sm font-bold text-rose-600 bg-rose-50 p-2.5 rounded-xl"></p>
+      <button id="applyParentBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-2xl shadow-md btn-3d cursor-pointer text-lg">
+        ✅ 生成自訂題目
+      </button>
+    </div>
+  </div>
+
+  <!-- 頂部主導航列：硬幣與紙幣完全分開 -->
+  <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b border-sky-100">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md">
+          🏫
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-slate-800 leading-tight">香港硬幣與紙幣：四大核心視覺闖關訓練營</h1>
+          <p class="text-xs sm:text-sm font-bold text-sky-700">小學二年級數學科・先操作視覺工具，後解鎖作答</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 星星進度統計 (localStorage) -->
+        <div class="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-200 px-3.5 py-1.5 rounded-full shadow-sm">
+          <span class="text-sm font-black text-amber-800 hidden sm:inline">累積星星</span>
+          <span class="text-lg">⭐</span>
+          <span id="totalStarDisplay" class="font-black text-amber-600 text-base sm:text-lg">0</span>
+        </div>
+        <!-- 音效開關 -->
+        <button id="soundToggleBtn" title="音效開關" class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-xl btn-3d cursor-pointer border border-slate-200">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- 模式大切換掣 + 紙幣初階/進階切換 -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 pb-3 space-y-2.5">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-slate-50 p-2 rounded-2xl border border-slate-200">
+        <div class="grid grid-cols-2 gap-2 w-full sm:w-auto flex-1">
+          <button id="modeCoinsBtn" class="py-2.5 px-4 rounded-xl font-black text-base flex items-center justify-center gap-2 btn-3d cursor-pointer">
+            <span>🪙</span> 硬幣訓練（元與角）
+          </button>
+          <button id="modeNotesBtn" class="py-2.5 px-4 rounded-xl font-black text-base flex items-center justify-center gap-2 btn-3d cursor-pointer">
+            <span>💵</span> 紙幣訓練（元）
+          </button>
+        </div>
+
+        <!-- 紙幣範圍切換掣 -->
+        <div id="noteRangeBar" class="hidden items-center gap-1.5 bg-emerald-50 p-1.5 rounded-xl border border-emerald-200 w-full sm:w-auto justify-center">
+          <span class="text-xs sm:text-sm font-black text-emerald-800 pl-1">紙幣範圍：</span>
+          <button id="noteTierBasicBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black btn-3d cursor-pointer">初階（10元至100元）</button>
+          <button id="noteTierAdvBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black btn-3d cursor-pointer">進階（包含500元及1000元）</button>
+        </div>
+      </div>
+
+      <!-- 四大核心關卡分頁按鈕 -->
+      <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <button data-stage="1" class="stage-tab py-2.5 px-3 rounded-2xl border-2 font-black text-sm sm:text-base text-left flex items-center gap-2 btn-3d cursor-pointer">
+          <span class="text-xl">📦</span>
+          <div>
+            <div class="text-xs opacity-80">第一關</div>
+            <div>識讀與進位盒</div>
+          </div>
+        </button>
+        <button data-stage="2" class="stage-tab py-2.5 px-3 rounded-2xl border-2 font-black text-sm sm:text-base text-left flex items-center gap-2 btn-3d cursor-pointer">
+          <span class="text-xl">📏</span>
+          <div>
+            <div class="text-xs opacity-80">第二關</div>
+            <div>最少付幣刻度槽</div>
+          </div>
+        </button>
+        <button data-stage="3" class="stage-tab py-2.5 px-3 rounded-2xl border-2 font-black text-sm sm:text-base text-left flex items-center gap-2 btn-3d cursor-pointer">
+          <span class="text-xl">⚖️</span>
+          <div>
+            <div class="text-xs opacity-80">第三關</div>
+            <div>天秤等值兌換</div>
+          </div>
+        </button>
+        <button data-stage="4" class="stage-tab py-2.5 px-3 rounded-2xl border-2 font-black text-sm sm:text-base text-left flex items-center gap-2 btn-3d cursor-pointer">
+          <span class="text-xl">🔨</span>
+          <div>
+            <div class="text-xs opacity-80">第四關</div>
+            <div>購物拆銀找續</div>
+          </div>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容工作區 -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+    <!-- 題號導覽與控制列 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap" id="questionSelectorDots"></div>
+      <div class="flex items-center gap-2">
+        <button id="openParentBtn" class="hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-black text-sm px-3.5 py-2 rounded-xl btn-3d cursor-pointer">
+          👨‍👩‍👦 家長自訂金額
+        </button>
+        <button id="resetQuestionBtn" class="bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 font-black text-sm px-3.5 py-2 rounded-xl btn-3d cursor-pointer">
+          🔄 重設本題
+        </button>
+      </div>
+    </section>
+
+    <!-- 動態關卡渲染區 -->
+    <div id="stageWorkspace" class="space-y-4"></div>
+  </main>
+
+  <script>
+    /*************************************************************************
+     * 一、音效合成器 (Web Audio API，無須外部檔案)
+     *************************************************************************/
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function tone(freq, dur = 0.12, type = 'sine', vol = 0.13, delay = 0) {
+        if (muted) return;
+        const c = ensureCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        g.gain.setValueAtTime(vol, c.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + dur);
+      }
+
+      return {
+        toggle() { muted = !muted; return muted; },
+        click() { tone(880, 0.07, 'triangle', 0.11); },
+        coin() { tone(1320, 0.08, 'triangle', 0.13, 0); tone(1980, 0.14, 'sine', 0.1, 0.05); },
+        pack() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.14, 'triangle', 0.13, i * 0.06)); },
+        hammer() { tone(300, 0.06, 'square', 0.13, 0); tone(920, 0.1, 'triangle', 0.12, 0.05); tone(1240, 0.12, 'sine', 0.1, 0.1); },
+        slice() { tone(1100, 0.06, 'sawtooth', 0.09, 0); tone(1500, 0.09, 'triangle', 0.11, 0.05); },
+        wrong() { tone(230, 0.15, 'sawtooth', 0.1, 0); tone(175, 0.22, 'sawtooth', 0.1, 0.11); },
+        win() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, 0.2, 'triangle', 0.14, [0, 0.1, 0.2, 0.3, 0.44, 0.56][i])); }
+      };
+    })();
+
+    /*************************************************************************
+     * 二、香港硬幣與紙幣高質素 SVG 真實特徵繪製
+     * 嚴格遵守：
+     * - 10元：外圈銀色、內圈金色雙色圓形，標示「10元」
+     * - 5元：純銀色大圓形厚邊（銀色硬幣中幣值最大），標示「5元」
+     * - 2元：純銀色十二角波浪形，標示「2元」
+     * - 1元：純銀色中等圓形，標示「1元」
+     * - 5角：青銅金色圓形，標示「5角」
+     * - 2角：青銅金色十二角波浪形，標示「2角」
+     * - 1角：青銅金色小圓形，標示「1角」
+     *************************************************************************/
+    function buildScallopPath(cx, cy, rOuter, rInner, lobes = 12) {
+      let d = '';
+      const step = (Math.PI * 2) / lobes;
+      for (let i = 0; i < lobes; i++) {
+        const a1 = i * step;
+        const am = a1 + step / 2;
+        const a2 = (i + 1) * step;
+        const x1 = cx + Math.cos(a1) * rInner;
+        const y1 = cy + Math.sin(a1) * rInner;
+        const xm = cx + Math.cos(am) * rOuter;
+        const ym = cy + Math.sin(am) * rOuter;
+        const x2 = cx + Math.cos(a2) * rInner;
+        const y2 = cy + Math.sin(a2) * rInner;
+        if (i === 0) d += `M ${x1.toFixed(2)} ${y1.toFixed(2)} `;
+        d += `Q ${xm.toFixed(2)} ${ym.toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)} `;
+      }
+      return d + 'Z';
+    }
+
+    const WAVE_OUTER = buildScallopPath(36, 36, 33.5, 29.5, 12);
+    const WAVE_INNER = buildScallopPath(36, 36, 28, 25, 12);
+
+    // 硬幣數值統一以「角」為整數單位（10元 = 100角，1角 = 1角）
+    const HK_COINS = [
+      { value: 100, label: '10元', unit: 'dollar', colorGroup: 'bimetallic', shape: 'round', barBg: 'bg-amber-400 border-slate-500 text-slate-900' },
+      { value: 50,  label: '5元',  unit: 'dollar', colorGroup: 'silver',     shape: 'round', barBg: 'bg-slate-300 border-slate-600 text-slate-900' },
+      { value: 20,  label: '2元',  unit: 'dollar', colorGroup: 'silver',     shape: 'wave',  barBg: 'bg-sky-200 border-sky-600 text-slate-900' },
+      { value: 10,  label: '1元',  unit: 'dollar', colorGroup: 'silver',     shape: 'round', barBg: 'bg-slate-200 border-slate-500 text-slate-900' },
+      { value: 5,   label: '5角',  unit: 'cent',   colorGroup: 'bronze',     shape: 'round', barBg: 'bg-amber-500 border-amber-800 text-white' },
+      { value: 2,   label: '2角',  unit: 'cent',   colorGroup: 'bronze',     shape: 'wave',  barBg: 'bg-orange-400 border-orange-700 text-amber-950' },
+      { value: 1,   label: '1角',  unit: 'cent',   colorGroup: 'bronze',     shape: 'round', barBg: 'bg-yellow-400 border-amber-600 text-amber-950' }
+    ];
+
+    // 紙幣數值以「元」為整數單位
+    const HK_NOTES = [
+      { value: 1000, label: '1000元', tier: 'adv',   main: '#eab308', dark: '#854d0e', accent: '#fef08a', barBg: 'bg-yellow-400 border-yellow-700 text-yellow-950' },
+      { value: 500,  label: '500元',  tier: 'adv',   main: '#78350f', dark: '#451a03', accent: '#d97706', barBg: 'bg-amber-800 border-amber-950 text-white' },
+      { value: 100,  label: '100元',  tier: 'basic', main: '#dc2626', dark: '#7f1d1d', accent: '#fca5a5', barBg: 'bg-red-500 border-red-800 text-white' },
+      { value: 50,   label: '50元',   tier: 'basic', main: '#16a34a', dark: '#14532d', accent: '#86efac', barBg: 'bg-emerald-500 border-emerald-800 text-white' },
+      { value: 20,   label: '20元',   tier: 'basic', main: '#2563eb', dark: '#1e3a8a', accent: '#93c5fd', barBg: 'bg-blue-500 border-blue-800 text-white' },
+      { value: 10,   label: '10元',   tier: 'basic', main: '#7e22ce', dark: '#3b0764', accent: '#2dd4bf', barBg: 'bg-purple-600 border-teal-400 text-white' }
+    ];
+
+    function renderCoinSVG(val, sizeCls = 'w-14 h-14 sm:w-16 sm:h-16') {
+      if (val === 100) {
+        // 10元：外圈銀色、內圈金色雙色圓形
+        return `<svg viewBox="0 0 72 72" class="${sizeCls} drop-shadow">
+          <defs>
+            <linearGradient id="sil10" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+            <linearGradient id="gld10" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/>
+            </linearGradient>
+          </defs>
+          <circle cx="36" cy="36" r="33" fill="url(#sil10)" stroke="#64748b" stroke-width="2.8"/>
+          <circle cx="36" cy="36" r="22" fill="url(#gld10)" stroke="#854d0e" stroke-width="2.2"/>
+          <text x="36" y="42" text-anchor="middle" font-size="17" font-weight="900" fill="#1e293b">10元</text>
+        </svg>`;
+      }
+      if (val === 50) {
+        // 5元：純銀色大圓形、厚邊
+        return `<svg viewBox="0 0 72 72" class="${sizeCls} drop-shadow">
+          <defs>
+            <linearGradient id="sil5" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="36" cy="36" r="34" fill="url(#sil5)" stroke="#475569" stroke-width="4.5"/>
+          <circle cx="36" cy="36" r="28" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <text x="36" y="43" text-anchor="middle" font-size="21" font-weight="900" fill="#0f172a">5元</text>
+        </svg>`;
+      }
+      if (val === 20) {
+        // 2元：純銀色十二角波浪形
+        return `<svg viewBox="0 0 72 72" class="${sizeCls} drop-shadow">
+          <defs>
+            <linearGradient id="sil2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/><stop offset="60%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+          </defs>
+          <path d="${WAVE_OUTER}" fill="url(#sil2)" stroke="#475569" stroke-width="2.6"/>
+          <path d="${WAVE_INNER}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <text x="36" y="43" text-anchor="middle" font-size="19" font-weight="900" fill="#1e293b">2元</text>
+        </svg>`;
+      }
+      if (val === 10) {
+        // 1元：純銀色中等圓形
+        return `<svg viewBox="0 0 72 72" class="${sizeCls} drop-shadow">
+          <defs>
+            <linearGradient id="sil1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/><stop offset="60%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="36" cy="36" r="28.5" fill="url(#sil1)" stroke="#64748b" stroke-width="2.6"/>
+          <circle cx="36" cy="36" r="23.5" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+          <text x="36" y="42" text-anchor="middle" font-size="19" font-weight="900" fill="#1e293b">1元</text>
+        </svg>`;
+      }
+      if (val === 5) {
+        // 5角：青銅金色圓形
+        return `<svg viewBox="0 0 72 72" class="${sizeCls} drop-shadow">
+          <defs>
+            <linearGradient id="brz5" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/><stop offset="50%" stop-color="#d97706"/><stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+          </defs>
+          <circle cx="36" cy="36" r="27" fill="url(#brz5)" stroke="#78350f" stroke-width="2.6"/>
+          <circle cx="36" cy="36" r="22" fill="none" stroke="#fef3c7" stroke-opacity="0.55" stroke-width="1.2"/>
+          <text x="36" y="42" text-anchor="middle" font-size="18" font-weight="900" fill="#290f02">5角</text>
+        </svg>`;
+      }
+      if (val === 2) {
+        // 2角：青銅金色十二角波浪形
+        return `<svg viewBox="0 0 72 72" class="${sizeCls} drop-shadow">
+          <defs>
+            <linearGradient id="brz2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <g transform="translate(5.4,5.4) scale(0.85)">
+            <path d="${WAVE_OUTER}" fill="url(#brz2)" stroke="#78350f" stroke-width="2.8"/>
+            <path d="${WAVE_INNER}" fill="none" stroke="#fef3c7" stroke-opacity="0.5" stroke-width="1.2"/>
+          </g>
+          <text x="36" y="42" text-anchor="middle" font-size="17" font-weight="900" fill="#290f02">2角</text>
+        </svg>`;
+      }
+      // 1角：青銅金色小圓形
+      return `<svg viewBox="0 0 72 72" class="${sizeCls} drop-shadow">
+        <defs>
+          <linearGradient id="brz1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+        </defs>
+        <circle cx="36" cy="36" r="22.5" fill="url(#brz1)" stroke="#78350f" stroke-width="2.4"/>
+        <text x="36" y="41" text-anchor="middle" font-size="15.5" font-weight="900" fill="#290f02">1角</text>
+      </svg>`;
+    }
+
+    function renderNoteSVG(val, sizeCls = 'w-24 h-13 sm:w-28 sm:h-15') {
+      const n = HK_NOTES.find(x => x.value === val) || HK_NOTES[5];
+      // 10元特別配紫色與青綠條紋
+      const tealBand = val === 10
+        ? `<rect x="16" y="4" width="12" height="54" fill="#14b8a6" fill-opacity="0.45"/>`
+        : `<circle cx="25" cy="31" r="12" fill="${n.accent}" fill-opacity="0.28"/>`;
+      return `<svg viewBox="0 0 120 62" class="${sizeCls} drop-shadow">
+        <rect x="2" y="2" width="116" height="58" rx="8" fill="${n.main}" stroke="${n.dark}" stroke-width="3"/>
+        ${tealBand}
+        <rect x="7" y="7" width="106" height="48" rx="5" fill="none" stroke="${n.accent}" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="5 2"/>
+        <text x="14" y="20" font-size="10" font-weight="900" fill="#ffffff" opacity="0.9">港幣</text>
+        <text x="68" y="40" text-anchor="middle" font-size="${val >= 1000 ? '20' : '23'}" font-weight="900" fill="#ffffff">${n.label}</text>
+      </svg>`;
+    }
+
+    function renderMoneySVG(mode, val, sizeCls) {
+      if (mode === 'coins') return renderCoinSVG(val, sizeCls || 'w-14 h-14');
+      return renderNoteSVG(val, sizeCls || 'w-24 h-13');
+    }
+
+    function getMoneyLabel(mode, val) {
+      const list = mode === 'coins' ? HK_COINS : HK_NOTES;
+      const found = list.find(x => x.value === val);
+      return found ? found.label : `${val}元`;
+    }
+
+    function getUnitWord(mode) {
+      return mode === 'coins' ? '枚' : '張';
+    }
+
+    function formatCoinText(cents) {
+      const d = Math.floor(cents / 10);
+      const c = cents % 10;
+      return `${d} 元 ${c} 角`;
+    }
+
+    /*************************************************************************
+     * 三、防胡亂連撳 3 秒冷卻鎖 ＋ 荒謬大數視覺反饋
+     *************************************************************************/
+    const AntiGuess = (() => {
+      let errorTimestamps = [];
+      let cooling = false;
+
+      function triggerCooldown() {
+        if (cooling) return;
+        cooling = true;
+        const overlay = document.getElementById('cooldownOverlay');
+        const timerEl = document.getElementById('cooldownTimerText');
+        overlay.classList.remove('hidden');
+        let sec = 3;
+        timerEl.textContent = sec;
+
+        const iv = setInterval(() => {
+          sec -= 1;
+          if (sec <= 0) {
+            clearInterval(iv);
+            overlay.classList.add('hidden');
+            cooling = false;
+            errorTimestamps = [];
+          } else {
+            timerEl.textContent = sec;
+          }
+        }, 1000);
+      }
+
+      return {
+        recordWrong() {
+          SoundFX.wrong();
+          const now = Date.now();
+          errorTimestamps = errorTimestamps.filter(t => now - t < 2500);
+          errorTimestamps.push(now);
+          if (errorTimestamps.length >= 2) {
+            triggerCooldown();
+            return true;
+          }
+          return false;
+        },
+        reset() {
+          errorTimestamps = [];
+        }
+      };
+    })();
+
+    function showVisualFeedback({ icon = '⚠️', title, visualHTML, message }) {
+      document.getElementById('vfIcon').textContent = icon;
+      document.getElementById('vfTitle').textContent = title;
+      document.getElementById('vfVisualArea').innerHTML = visualHTML;
+      document.getElementById('vfMessage').innerHTML = message;
+      document.getElementById('visualFeedbackModal').classList.remove('hidden');
+    }
+
+    document.getElementById('vfCloseBtn').addEventListener('click', () => {
+      document.getElementById('visualFeedbackModal').classList.add('hidden');
+    });
+
+    /*************************************************************************
+     * 四、題庫資料（貼合香港小二測考卷四大關卡，硬幣與紙幣雙模式齊備）
+     *************************************************************************/
+    const QUESTION_BANK = {
+      coins: {
+        // 第一關：識讀與進位盒（A: 價錢牌拆解, B: 散銀清點與十格進位盒, C: 硬幣特徵篩選鏡）
+        1: [
+          {
+            id: 'c1_1', type: 'price_tag', icon: '🥛', item: '牛奶', tag: '$7.20',
+            dollars: 7, cents: 2,
+            prompt: '觀察牛奶的價錢牌，先點擊下方「1元十格比例圖」填滿對應的「角」格數，再填寫售價。'
+          },
+          {
+            id: 'c1_2', type: 'price_tag', icon: '🍫', item: '朱古力', tag: '$9.00',
+            dollars: 9, cents: 0,
+            prompt: '觀察朱古力的價錢牌（小數點後為 0），確認十格比例圖的「角」格數，再填寫售價。'
+          },
+          {
+            id: 'c1_3', type: 'price_tag', icon: '🖊️', item: '原子筆', tag: '$13.30',
+            dollars: 13, cents: 3,
+            prompt: '觀察原子筆的價錢牌，先在「1元十格比例圖」點選正確的「角」格數，再填寫售價。'
+          },
+          {
+            id: 'c1_4', type: 'ten_box', title: '妹妹的錢袋',
+            coins: [100, 50, 20, 10, 5, 2, 2, 1], // 18元 + 10角 = 19元0角
+            dollars: 19, cents: 0,
+            prompt: '點擊錢袋內的每一枚硬幣分類放入「元托盤」或「十格角子進位盒」。滿 10 角時必須點擊打包變成 1 元！'
+          },
+          {
+            id: 'c1_5', type: 'ten_box', title: '買薯片的硬幣',
+            coins: [100, 20, 10, 5, 2, 2, 1], // 13元 + 10角 = 14元0角
+            dollars: 14, cents: 0,
+            prompt: '妹妹用以下硬幣買了一包薯片。請把所有硬幣分類並完成滿 10 角進位，計算薯片的售價。'
+          },
+          {
+            id: 'c1_6', type: 'ten_box', title: '姐姐原有的硬幣',
+            coins: [50, 50, 20, 20, 5, 5, 2, 2, 2, 1], // 14元 + 17角 = 15元7角
+            dollars: 15, cents: 7,
+            prompt: '姐姐的錢包較多角子！請逐一點擊放入托盤與十格進位盒，滿 10 角時打包成 1 元，再填寫合共金額。'
+          },
+          {
+            id: 'c1_7', type: 'ten_box', title: '小樂與小柏兩個錢包',
+            coins: [20, 10, 20, 2, 20, 20, 2, 2, 2, 1], // 9元9角
+            dollars: 9, cents: 9,
+            prompt: '把兩個錢包的所有硬幣集中放入「元托盤」及「十格角子進位盒」，清點合共多少元多少角。'
+          },
+          {
+            id: 'c1_8', type: 'feature_filter', title: '硬幣特徵文字題（一）',
+            questionText: '文樂的哥哥有「3 枚純銀色幣值最大的硬幣」和「2 枚青銅金色波浪形硬幣」，他共有多少元多少角？',
+            targetCounts: { 50: 3, 2: 2 }, // 5元x3 + 2角x2 = 15元4角
+            dollars: 15, cents: 4,
+            hintNote: '善用下方的「特徵篩選鏡」找出純銀色硬幣及波浪形硬幣，點擊正確硬幣加入點算盤！'
+          },
+          {
+            id: 'c1_9', type: 'feature_filter', title: '硬幣特徵文字題（二）',
+            questionText: '小琳有「1 枚金銀雙色硬幣」和「6 枚純銀色波浪形硬幣」，她共有多少元多少角？',
+            targetCounts: { 100: 1, 20: 6 }, // 10元 + 2元x6 = 22元0角
+            dollars: 22, cents: 0,
+            hintNote: '請用「特徵篩選鏡」篩選「金銀雙色」及「波浪形」，選出符合數量的硬幣。'
+          },
+          {
+            id: 'c1_10', type: 'feature_filter', title: '硬幣特徵文字題（三）',
+            questionText: '小謙有「純銀色波浪形硬幣」和「青銅金色波浪形硬幣」各 5 枚，他共有多少元多少角？',
+            targetCounts: { 20: 5, 2: 5 }, // 2元x5 + 2角x5 = 11元0角
+            dollars: 11, cents: 0,
+            hintNote: '放入 5 枚 2 角後，十格進位盒剛好滿 10 角，記得打包變成 1 元！'
+          }
+        ],
+
+        // 第二關：最少付幣刻度槽
+        2: [
+          {
+            id: 'c2_1', amount: 78, item: '小巴車費', icon: '🚐',
+            questionText: '陳老師乘搭小巴回校，車費是 7 元 8 角，她付的硬幣剛好是車費的價錢，最少需要付硬幣多少枚？'
+          },
+          {
+            id: 'c2_2', amount: 79, item: '麵包', icon: '🍞',
+            questionText: '文樂買了一個售 $7.90 的麵包，他付的硬幣剛好是麵包的售價，最少需要付硬幣多少枚？'
+          },
+          {
+            id: 'c2_3', amount: 99, item: '筆盒', icon: '✏️',
+            dualItems: [
+              { name: '水壺', tag: '$11.50', icon: '🥤', isTarget: false },
+              { name: '筆盒 (PEN BOX)', tag: '$9.90', icon: '✏️', isTarget: true }
+            ],
+            questionText: '【審題選圖挑戰】觀察下面兩件貨品的售價，哥哥的錢剛好可以買一個「筆盒」，他最少需要付硬幣多少枚？'
+          },
+          {
+            id: 'c2_4', amount: 146, item: '文具套裝', icon: '📐',
+            questionText: '小欣買了一套售 $14.60 的文具套裝，剛好付足售價，最少需要付硬幣多少枚？'
+          },
+          {
+            id: 'c2_5', amount: 184, item: '故事書', icon: '📖',
+            dualItems: [
+              { name: '故事書', tag: '$18.40', icon: '📖', isTarget: true },
+              { name: '顏色筆', tag: '$16.90', icon: '🖍️', isTarget: false }
+            ],
+            questionText: '【審題選圖挑戰】妹妹買了一本「故事書」，付的硬幣剛好是售價，最少需要付硬幣多少枚？'
+          },
+          {
+            id: 'c2_6', amount: 289, item: '模型玩具', icon: '🤖',
+            questionText: '弟弟買了一個售 $28.90 的模型玩具，剛好付足售價，最少需要付硬幣多少枚？'
+          }
+        ],
+
+        // 第三關：天秤等值兌換
+        3: [
+          {
+            id: 'c3_1',
+            questionText: '1 枚 10元硬幣 可換 1 枚 5元硬幣、1 枚 2元硬幣 和 多少枚 5角硬幣？',
+            leftCoins: [100],
+            rightFixed: [50, 20],
+            targetDenom: 5, // 5角
+            diffDollars: 3, // 相差 3 元
+            answerCount: 6,
+            diffChoices: [2, 3, 4, 5]
+          },
+          {
+            id: 'c3_2',
+            questionText: '5 枚 1元硬幣 可換 1 枚 2元硬幣 和 多少枚 5角硬幣？',
+            leftCoins: [10, 10, 10, 10, 10],
+            rightFixed: [20],
+            targetDenom: 5,
+            diffDollars: 3,
+            answerCount: 6,
+            diffChoices: [1, 2, 3, 4]
+          },
+          {
+            id: 'c3_3',
+            questionText: '2 枚 1元硬幣 和 4 枚 5角硬幣 合共可換 多少枚 2元硬幣？',
+            leftCoins: [10, 10, 5, 5, 5, 5],
+            rightFixed: [],
+            targetDenom: 20, // 2元
+            diffDollars: 4,
+            answerCount: 2,
+            diffChoices: [2, 3, 4, 6]
+          },
+          {
+            id: 'c3_4',
+            questionText: '1 枚 5元硬幣 可換 2 枚 2元硬幣 和 多少枚 2角硬幣？',
+            leftCoins: [50],
+            rightFixed: [20, 20],
+            targetDenom: 2, // 2角
+            diffDollars: 1,
+            answerCount: 5,
+            diffChoices: [1, 2, 3, 4]
+          },
+          {
+            id: 'c3_5',
+            questionText: '1 枚 10元硬幣 可換 3 枚 2元硬幣、1 枚 1元硬幣 和 多少枚 5角硬幣？',
+            leftCoins: [100],
+            rightFixed: [20, 20, 20, 10],
+            targetDenom: 5,
+            diffDollars: 3,
+            answerCount: 6,
+            diffChoices: [2, 3, 4, 7]
+          },
+          {
+            id: 'c3_6',
+            questionText: '3 枚 2元硬幣 可換 1 枚 5元硬幣 和 多少枚 5角硬幣？',
+            leftCoins: [20, 20, 20],
+            rightFixed: [50],
+            targetDenom: 5,
+            diffDollars: 1,
+            answerCount: 2,
+            diffChoices: [1, 2, 3, 5]
+          }
+        ],
+
+        // 第四關：購物拆銀找續
+        4: [
+          {
+            id: 'c4_1',
+            questionText: '文樂的錢包有以下硬幣，他買了「兩把間尺」後，還餘多少元多少角？',
+            shelf: [
+              { id: 'ruler', name: '間尺', price: 63, tag: '$6.30', icon: '📏' },
+              { id: 'eraser', name: '擦膠', price: 44, tag: '$4.40', icon: '🧼' },
+              { id: 'pencil', name: '鉛筆', price: 32, tag: '$3.20', icon: '✏️' },
+              { id: 'scissors', name: '剪刀', price: 69, tag: '$6.90', icon: '✂️' }
+            ],
+            requiredCart: { ruler: 2 }, // 12元6角
+            wallet: [50, 20, 20, 20, 20, 10, 5, 2, 2, 2, 1, 1], // 15元3角
+            remainDollars: 2, remainCents: 7,
+            followUp: null
+          },
+          {
+            id: 'c4_2',
+            questionText: '妹妹的錢袋有以下硬幣。她買了「一盒牛奶」後，還餘下多少元多少角？餘下的款項足夠買一排售 $9.00 的朱古力嗎？',
+            shelf: [
+              { id: 'milk', name: '牛奶', price: 72, tag: '$7.20', icon: '🥛' },
+              { id: 'choc', name: '朱古力', price: 90, tag: '$9.00', icon: '🍫' }
+            ],
+            requiredCart: { milk: 1 },
+            wallet: [100, 50, 20, 10, 5, 2, 2, 1], // 19元0角
+            remainDollars: 11, remainCents: 8,
+            followUp: { itemName: '一排朱古力 ($9.00)', icon: '🍫', price: 90, isEnough: true }
+          },
+          {
+            id: 'c4_3',
+            questionText: '姐姐有以下硬幣，她買了「一枝原子筆」後，餘下多少元多少角？',
+            shelf: [
+              { id: 'pen', name: '原子筆', price: 133, tag: '$13.30', icon: '🖊️' },
+              { id: 'notebook', name: '記事簿', price: 115, tag: '$11.50', icon: '📓' }
+            ],
+            requiredCart: { pen: 1 },
+            wallet: [50, 50, 20, 20, 5, 5, 2, 2, 2, 1], // 15元7角
+            remainDollars: 2, remainCents: 4,
+            followUp: null
+          },
+          {
+            id: 'c4_4',
+            questionText: '小軒只有 1 枚 10元硬幣，他買了「一個麵包 ($7.90)」後，還餘多少元多少角？（請善用兌換小槌仔拆開 10元 及 1元！）',
+            shelf: [
+              { id: 'bread', name: '麵包', price: 79, tag: '$7.90', icon: '🍞' },
+              { id: 'juice', name: '果汁', price: 85, tag: '$8.50', icon: '🧃' }
+            ],
+            requiredCart: { bread: 1 },
+            wallet: [100], // 10元0角
+            remainDollars: 2, remainCents: 1,
+            followUp: null
+          },
+          {
+            id: 'c4_5',
+            questionText: '小欣有 12 元 2 角，她買了「兩包貼紙」後，還餘多少元多少角？餘下的款項足夠買一塊售 $3.00 的擦膠嗎？',
+            shelf: [
+              { id: 'sticker', name: '貼紙', price: 48, tag: '$4.80', icon: '🌟' },
+              { id: 'eraser3', name: '擦膠', price: 30, tag: '$3.00', icon: '🧼' }
+            ],
+            requiredCart: { sticker: 2 }, // 9元6角
+            wallet: [100, 20, 2], // 12元2角
+            remainDollars: 2, remainCents: 6,
+            followUp: { itemName: '一塊擦膠 ($3.00)', icon: '🧼', price: 30, isEnough: false }
+          }
+        ]
+      },
+
+      notes: {
+        // 紙幣模式第一關：紙幣顏色特徵與由大至小分組點算盤
+        1: [
+          {
+            id: 'n1_1', tier: 'basic', type: 'note_sort', title: '運動用品售價點算',
+            notes: [20, 100, 10, 50, 100, 10], // 290元
+            total: 290,
+            prompt: '點擊下方散亂的紙幣，將紙幣按面額自動歸類到「由大至小分組點算盤」中，全部歸位後計算合共多少元。'
+          },
+          {
+            id: 'n1_2', tier: 'basic', type: 'note_sort', title: '利是錢點算',
+            notes: [20, 50, 100, 20, 20, 50, 10], // 270元
+            total: 270,
+            prompt: '先把所有散亂紙幣點擊歸類至上方分組格，再按組別清點合共金額。'
+          },
+          {
+            id: 'n1_3', tier: 'basic', type: 'note_feature', title: '紙幣顏色特徵題（一）',
+            questionText: '哥哥有「2 張紅色香港紙幣」、「1 張綠色香港紙幣」和「2 張藍色香港紙幣」，他合共有多少元？',
+            targetCounts: { 100: 2, 50: 1, 20: 2 },
+            total: 290,
+            prompt: '觀察香港紙幣的真實顏色，點擊選出符合題目描述的紙幣放入點算盤，再填寫合共金額。'
+          },
+          {
+            id: 'n1_4', tier: 'basic', type: 'note_feature', title: '紙幣顏色特徵題（二）',
+            questionText: '姐姐有「3 張綠色香港紙幣」和「3 張紫色配青綠紋香港紙幣」，她合共有多少元？',
+            targetCounts: { 50: 3, 10: 3 },
+            total: 180,
+            prompt: '點擊選出正確顏色與張數的紙幣放入點算盤，完成後解鎖作答。'
+          },
+          {
+            id: 'n1_5', tier: 'adv', type: 'note_sort', title: '進階大額紙幣點算',
+            notes: [100, 500, 20, 1000, 50, 100, 10], // 1780元
+            total: 1780,
+            prompt: '把散亂的大額紙幣逐一點擊歸類至「由大至小分組點算盤」，清點合共多少元。'
+          },
+          {
+            id: 'n1_6', tier: 'adv', type: 'note_feature', title: '進階紙幣顏色特徵題',
+            questionText: '爸爸有「1 張金黃色紙幣」、「1 張啡色紙幣」和「3 張紅色紙幣」，他合共有多少元？',
+            targetCounts: { 1000: 1, 500: 1, 100: 3 },
+            total: 1800,
+            prompt: '辨認香港大額紙幣的顏色特徵，選出正確張數後計算合共金額。'
+          }
+        ],
+
+        // 紙幣模式第二關：最少付鈔刻度槽
+        2: [
+          {
+            id: 'n2_1', tier: 'basic', amount: 80, item: '故事書套裝', icon: '📚',
+            questionText: '買一套售 $80 的故事書套裝，剛好付足售價，最少需要付紙幣多少張？'
+          },
+          {
+            id: 'n2_2', tier: 'basic', amount: 170, item: '羽毛球拍', icon: '🏸',
+            questionText: '媽媽買了一塊售 $170 的羽毛球拍，剛好付足售價，最少需要付紙幣多少張？'
+          },
+          {
+            id: 'n2_3', tier: 'basic', amount: 240, item: '球衣', icon: '👕',
+            dualItems: [
+              { name: '球衣', tag: '$240', icon: '👕', isTarget: true },
+              { name: '運動鞋', tag: '$380', icon: '👟', isTarget: false }
+            ],
+            questionText: '【審題選圖挑戰】根據價錢牌，哥哥買一件「球衣」並剛好付足售價，最少需要付紙幣多少張？'
+          },
+          {
+            id: 'n2_4', tier: 'basic', amount: 290, item: '書包', icon: '🎒',
+            questionText: '買一個售 $290 的書包，剛好付足售價，最少需要付紙幣多少張？'
+          },
+          {
+            id: 'n2_5', tier: 'adv', amount: 890, item: '兒童單車', icon: '🚲',
+            questionText: '爸爸買了一輛售 $890 的兒童單車，剛好付足售價，最少需要付紙幣多少張？'
+          },
+          {
+            id: 'n2_6', tier: 'adv', amount: 1860, item: '電子琴', icon: '🎹',
+            questionText: '買一部售 $1860 的電子琴，剛好付足售價，最少需要付紙幣多少張？'
+          }
+        ],
+
+        // 紙幣模式第三關：天秤等值兌換
+        3: [
+          {
+            id: 'n3_1', tier: 'basic',
+            questionText: '1 張 100元紙幣 可換 1 張 50元紙幣、1 張 20元紙幣 和 多少張 10元紙幣？',
+            leftNotes: [100], rightFixed: [50, 20], targetDenom: 10, diffAmount: 30, answerCount: 3,
+            diffChoices: [20, 30, 40, 50]
+          },
+          {
+            id: 'n3_2', tier: 'basic',
+            questionText: '2 張 50元紙幣 可換 2 張 20元紙幣 和 多少張 10元紙幣？',
+            leftNotes: [50, 50], rightFixed: [20, 20], targetDenom: 10, diffAmount: 60, answerCount: 6,
+            diffChoices: [30, 40, 60, 80]
+          },
+          {
+            id: 'n3_3', tier: 'basic',
+            questionText: '1 張 100元紙幣 和 2 張 20元紙幣 合共可換 1 張 100元紙幣 和 多少張 10元紙幣？',
+            leftNotes: [100, 20, 20], rightFixed: [100], targetDenom: 10, diffAmount: 40, answerCount: 4,
+            diffChoices: [20, 40, 50, 60]
+          },
+          {
+            id: 'n3_4', tier: 'adv',
+            questionText: '1 張 500元紙幣 可換 3 張 100元紙幣、1 張 50元紙幣 和 多少張 50元紙幣？',
+            leftNotes: [500], rightFixed: [100, 100, 100, 50], targetDenom: 50, diffAmount: 150, answerCount: 3,
+            diffChoices: [100, 150, 200, 250]
+          },
+          {
+            id: 'n3_5', tier: 'adv',
+            questionText: '1 張 1000元紙幣 可換 1 張 500元紙幣、3 張 100元紙幣 和 多少張 50元紙幣？',
+            leftNotes: [1000], rightFixed: [500, 100, 100, 100], targetDenom: 50, diffAmount: 200, answerCount: 4,
+            diffChoices: [100, 150, 200, 300]
+          }
+        ],
+
+        // 紙幣模式第四關：購物拆鈔找續
+        4: [
+          {
+            id: 'n4_1', tier: 'basic',
+            questionText: '媽媽的錢包有 2 張 100元 和 1 張 50元（共 250 元）。她買了「兩件球衣（每件 $80）」後，還餘多少元？',
+            shelf: [
+              { id: 'jersey', name: '球衣', price: 80, tag: '$80', icon: '👕' },
+              { id: 'shorts', name: '運動褲', price: 60, tag: '$60', icon: '🩳' }
+            ],
+            requiredCart: { jersey: 2 }, // 160元
+            wallet: [100, 100, 50],
+            remainAmount: 90,
+            followUp: { itemName: '一件球衣 ($80)', icon: '👕', price: 80, isEnough: true }
+          },
+          {
+            id: 'n4_2', tier: 'basic',
+            questionText: '哥哥有 2 張 100元紙幣，他買了「一雙運動鞋 ($130)」後，還餘多少元？餘下的款項足夠買一個售 $80 的足球嗎？',
+            shelf: [
+              { id: 'shoes', name: '運動鞋', price: 130, tag: '$130', icon: '👟' },
+              { id: 'ball', name: '足球', price: 80, tag: '$80', icon: '⚽' }
+            ],
+            requiredCart: { shoes: 1 },
+            wallet: [100, 100],
+            remainAmount: 70,
+            followUp: { itemName: '一個足球 ($80)', icon: '⚽', price: 80, isEnough: false }
+          },
+          {
+            id: 'n4_3', tier: 'adv',
+            questionText: '爸爸只有 1 張 500元紙幣，他買了「兩張主題公園門票（每張 $180）」後，還餘多少元？',
+            shelf: [
+              { id: 'ticket', name: '主題公園門票', price: 180, tag: '$180', icon: '🎟️' },
+              { id: 'hat', name: '太陽帽', price: 90, tag: '$90', icon: '🧢' }
+            ],
+            requiredCart: { ticket: 2 }, // 360元
+            wallet: [500],
+            remainAmount: 140,
+            followUp: null
+          },
+          {
+            id: 'n4_4', tier: 'adv',
+            questionText: '媽媽有 1 張 1000元紙幣，買了「一個電飯煲 ($640)」後，還餘多少元？',
+            shelf: [
+              { id: 'cooker', name: '電飯煲', price: 640, tag: '$640', icon: '🍲' },
+              { id: 'kettle', name: '電熱水壺', price: 280, tag: '$280', icon: '🫖' }
+            ],
+            requiredCart: { cooker: 1 },
+            wallet: [1000],
+            remainAmount: 360,
+            followUp: { itemName: '一個電熱水壺 ($280)', icon: '🫖', price: 280, isEnough: true }
+          }
+        ]
+      }
+    };
+
+    /*************************************************************************
+     * 五、全域狀態與進度儲存 (localStorage)
+     *************************************************************************/
+    const STORAGE_KEY = 'hk_p2_money_camp_v2';
+    let savedProgress = { stars: 0, completedIds: {} };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) savedProgress = JSON.parse(raw);
+    } catch (e) {}
+
+    function saveStars() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProgress)); } catch (e) {}
+      document.getElementById('totalStarDisplay').textContent = savedProgress.stars;
+    }
+
+    const app = {
+      mode: 'coins',         // 'coins' | 'notes'
+      noteTier: 'basic',     // 'basic' | 'adv'
+      stage: 1,              // 1 | 2 | 3 | 4
+      qIndex: 0,
+      customQ2: null,        // 家長自訂第二關題目
+      st: {}                 // 當前關卡題目的微步驟互動狀態
+    };
+
+    function getActiveDenominations() {
+      if (app.mode === 'coins') return HK_COINS;
+      if (app.noteTier === 'basic') return HK_NOTES.filter(n => n.tier === 'basic');
+      return HK_NOTES;
+    }
+
+    function getActiveQuestionList() {
+      if (app.stage === 2 && app.customQ2) {
+        return [app.customQ2];
+      }
+      const list = QUESTION_BANK[app.mode][app.stage];
+      if (app.mode === 'coins') return list;
+      if (app.noteTier === 'basic') {
+        const filtered = list.filter(q => q.tier === 'basic');
+        return filtered.length ? filtered : list;
+      }
+      return list;
+    }
+
+    function getCurrentQuestion() {
+      const list = getActiveQuestionList();
+      if (app.qIndex >= list.length) app.qIndex = 0;
+      return list[app.qIndex];
+    }
+
+    /*************************************************************************
+     * 六、各關卡狀態初始化
+     *************************************************************************/
+    function initQuestionState() {
+      AntiGuess.reset();
+      const q = getCurrentQuestion();
+
+      if (app.stage === 1) {
+        if (app.mode === 'coins') {
+          if (q.type === 'price_tag') {
+            app.st = { selectedGridCents: null, gridConfirmed: false };
+          } else if (q.type === 'ten_box') {
+            app.st = {
+              pool: q.coins.map((v, idx) => ({ id: idx, val: v, moved: false })),
+              dollarTray: [],
+              tenBoxCents: [],    // 當前十格盒內的角子（總和 <= 10）
+              overflowWait: [],   // 超出 10 角暫存待進位後自動落入新盒的部分
+              packedCount: 0,
+              unlocked: false
+            };
+          } else if (q.type === 'feature_filter') {
+            app.st = {
+              filter: 'all',
+              dollarTray: [],
+              tenBoxCents: [],
+              packedCount: 0,
+              pickedCounts: {},
+              unlocked: false
+            };
+          }
+        } else {
+          // 紙幣第一關
+          if (q.type === 'note_sort') {
+            app.st = {
+              pool: q.notes.map((v, idx) => ({ id: idx, val: v, moved: false })),
+              grouped: {},
+              unlocked: false
+            };
+          } else {
+            app.st = {
+              grouped: {},
+              unlocked: false
+            };
+          }
+        }
+      } else if (app.stage === 2) {
+        const needSelectProduct = Array.isArray(q.dualItems) && q.dualItems.length > 0;
+        app.st = {
+          productSelected: !needSelectProduct,
+          placed: [],               // 已放入刻度槽的幣值
+          interceptPrompt: null,    // { chosenSmall, largerDenom, remForUnit } 先預測攔截對話框
+          qtyPrompt: null,          // { denom, maxFit, previewQty, feedback } 數量預測步驟
+          overflowMsg: null,
+          unlocked: false
+        };
+      } else if (app.stage === 3) {
+        app.st = {
+          step1Done: false,         // 是否已答對「右盤還欠多少元」
+          slicedFlags: [],          // 每個 1元虛線格是否已用切分器切開 (硬幣換角子專用)
+          addedPieces: 0,           // 已手動放入右盤的目標貨幣數量
+          overloadPreviewCount: 0,  // 荒謬大數測試導致右盤壓垮的視覺數量
+          unlocked: false
+        };
+        if (app.mode === 'coins' && q.targetDenom < 10) {
+          app.st.slicedFlags = Array(q.diffDollars).fill(false);
+        }
+      } else if (app.stage === 4) {
+        app.st = {
+          cart: {},
+          step1Confirmed: false,    // 購物車審題確認
+          wallet: [...q.wallet],
+          payTray: [],
+          hammerMode: false,
+          paidDone: false,          // 已確認付款收走收銀盤
+          remainCountChecked: false,
+          followUpChoice: null
+        };
+      }
+
+      renderHeaderAndTabs();
+      renderWorkspace();
+    }
+
+    /*************************************************************************
+     * 七、頂部導航與題號渲染
+     *************************************************************************/
+    function renderHeaderAndTabs() {
+      document.getElementById('totalStarDisplay').textContent = savedProgress.stars;
+
+      const cBtn = document.getElementById('modeCoinsBtn');
+      const nBtn = document.getElementById('modeNotesBtn');
+      const rangeBar = document.getElementById('noteRangeBar');
+
+      if (app.mode === 'coins') {
+        cBtn.className = 'py-2.5 px-4 rounded-xl font-black text-base flex items-center justify-center gap-2 btn-3d cursor-pointer bg-amber-400 text-slate-900 shadow-md border-2 border-amber-500';
+        nBtn.className = 'py-2.5 px-4 rounded-xl font-black text-base flex items-center justify-center gap-2 btn-3d cursor-pointer bg-white text-slate-500 border border-slate-200 hover:bg-slate-100';
+        rangeBar.classList.add('hidden');
+        rangeBar.classList.remove('flex');
+      } else {
+        nBtn.className = 'py-2.5 px-4 rounded-xl font-black text-base flex items-center justify-center gap-2 btn-3d cursor-pointer bg-emerald-600 text-white shadow-md border-2 border-emerald-700';
+        cBtn.className = 'py-2.5 px-4 rounded-xl font-black text-base flex items-center justify-center gap-2 btn-3d cursor-pointer bg-white text-slate-500 border border-slate-200 hover:bg-slate-100';
+        rangeBar.classList.remove('hidden');
+        rangeBar.classList.add('flex');
+
+        document.getElementById('noteTierBasicBtn').className = app.noteTier === 'basic'
+          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black bg-emerald-600 text-white shadow cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer';
+        document.getElementById('noteTierAdvBtn').className = app.noteTier === 'adv'
+          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black bg-emerald-600 text-white shadow cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer';
+      }
+
+      document.querySelectorAll('.stage-tab').forEach(btn => {
+        const s = Number(btn.dataset.stage);
+        btn.className = s === app.stage
+          ? 'stage-tab py-2.5 px-3 rounded-2xl border-2 font-black text-sm sm:text-base text-left flex items-center gap-2 btn-3d cursor-pointer bg-sky-600 border-sky-700 text-white shadow-md'
+          : 'stage-tab py-2.5 px-3 rounded-2xl border-2 font-black text-sm sm:text-base text-left flex items-center gap-2 btn-3d cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-sky-300';
+      });
+
+      // 第二關顯示家長自訂按鈕
+      const pBtn = document.getElementById('openParentBtn');
+      if (app.stage === 2) pBtn.classList.remove('hidden');
+      else pBtn.classList.add('hidden');
+
+      // 題號圓點列
+      const list = getActiveQuestionList();
+      const dotsEl = document.getElementById('questionSelectorDots');
+      if (app.stage === 2 && app.customQ2) {
+        dotsEl.innerHTML = `
+          <span class="bg-indigo-100 text-indigo-800 font-black text-sm px-3 py-1.5 rounded-xl border border-indigo-300">👨‍👩‍👦 家長自訂題目模式</span>
+          <button onclick="exitCustomQ2()" class="text-sm font-black text-sky-700 underline px-2 cursor-pointer">返回標準題庫</button>
+        `;
+      } else {
+        dotsEl.innerHTML = list.map((item, idx) => {
+          const done = !!savedProgress.completedIds[item.id];
+          const active = idx === app.qIndex;
+          return `<button onclick="selectQuestionIndex(${idx})" class="px-3 py-1.5 rounded-xl font-black text-sm border-2 btn-3d cursor-pointer flex items-center gap-1 ${
+            active
+              ? 'bg-sky-600 border-sky-700 text-white shadow'
+              : done
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-sky-300'
+          }">
+            <span>第 ${idx + 1} 題</span>
+            ${done ? '<span>⭐</span>' : ''}
+          </button>`;
+        }).join('');
+      }
+    }
+
+    window.selectQuestionIndex = function(idx) {
+      SoundFX.click();
+      app.qIndex = idx;
+      initQuestionState();
+    };
+
+    window.exitCustomQ2 = function() {
+      app.customQ2 = null;
+      app.qIndex = 0;
+      initQuestionState();
+    };
+
+    function awardWin(qId, praiseText, visualHTML = '') {
+      if (!savedProgress.completedIds[qId]) {
+        savedProgress.completedIds[qId] = true;
+      }
+      savedProgress.stars += 1;
+      saveStars();
+      SoundFX.win();
+      launchConfetti();
+      document.getElementById('winPraiseText').innerHTML = praiseText;
+      document.getElementById('winVisualSummary').innerHTML = visualHTML;
+      document.getElementById('winModal').classList.remove('hidden');
+      renderHeaderAndTabs();
+    }
+
+    function launchConfetti() {
+      const colors = ['#f59e0b', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6', '#ef4444'];
+      for (let i = 0; i < 32; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece rounded-sm';
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.width = `${8 + Math.random() * 7}px`;
+        el.style.height = `${8 + Math.random() * 7}px`;
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDuration = `${1.5 + Math.random() * 1.1}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2800);
+      }
+    }
+
+    /*************************************************************************
+     * 八、四大關卡畫面渲染總入口
+     *************************************************************************/
+    function renderWorkspace() {
+      const ws = document.getElementById('stageWorkspace');
+      if (app.stage === 1) renderStage1(ws);
+      else if (app.stage === 2) renderStage2(ws);
+      else if (app.stage === 3) renderStage3(ws);
+      else if (app.stage === 4) renderStage4(ws);
+    }
+
+    /*************************************************************************
+     * ■ 第一關：識讀與進位盒
+     *************************************************************************/
+    function renderStage1(ws) {
+      const q = getCurrentQuestion();
+
+      // (A) 價錢牌拆解
+      if (app.mode === 'coins' && q.type === 'price_tag') {
+        const [dPart, cPartRaw] = q.tag.replace('$', '').split('.');
+        const sel = app.st.selectedGridCents;
+        ws.innerHTML = `
+          <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+            <div class="flex items-center gap-2 text-sky-700 font-black text-sm">
+              <span class="bg-sky-100 px-3 py-1 rounded-full">題型 A：價錢牌與小數點識讀</span>
+            </div>
+            <p class="text-lg font-black text-slate-800">${q.prompt}</p>
+
+            <!-- 價錢牌視覺拆解 -->
+            <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-5 flex flex-col sm:flex-row items-center justify-center gap-6">
+              <div class="w-20 h-20 rounded-2xl bg-white border-2 border-sky-200 flex items-center justify-center text-5xl shadow-sm">${q.icon}</div>
+              <div class="text-center sm:text-left space-y-2">
+                <div class="font-black text-lg text-slate-600">${q.item}售價</div>
+                <div class="inline-flex items-baseline bg-yellow-300 border-4 border-yellow-500 px-5 py-2 rounded-2xl shadow font-black text-4xl tracking-wider">
+                  <span class="text-slate-700 mr-1">$</span>
+                  <span class="bg-blue-600 text-white px-2.5 py-0.5 rounded-xl">${dPart}</span>
+                  <span class="mx-1 text-slate-900">.</span>
+                  <span class="bg-orange-500 text-white px-2.5 py-0.5 rounded-xl">${cPartRaw[0]}</span>
+                  <span class="text-slate-400 text-2xl ml-0.5">${cPartRaw[1]}</span>
+                </div>
+                <div class="flex flex-wrap gap-3 text-sm font-black pt-1">
+                  <span class="text-blue-700">🔵 小數點前代表「元」</span>
+                  <span class="text-orange-700">🟠 小數點後第一位代表「角」（1 元 = 10 角）</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 微步驟 1：1元十格比例圖 -->
+            <div class="bg-orange-50/70 rounded-2xl border-2 border-orange-200 p-4 space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span class="font-black text-base text-orange-900">微步驟 1：在「1 元十格比例圖」點選小數點後代表的「角」數量（0 至 9 格）</span>
+                ${app.st.gridConfirmed ? '<span class="bg-emerald-600 text-white text-xs font-black px-3 py-1 rounded-full">✅ 已完成比例確認</span>' : ''}
+              </div>
+              <div class="grid grid-cols-10 gap-1.5 max-w-xl mx-auto">
+                ${Array.from({ length: 10 }, (_, i) => {
+                  const filled = sel !== null && i < sel;
+                  return `<button onclick="pickPriceGrid(${i + 1})" class="h-12 sm:h-14 rounded-xl border-2 font-black text-sm transition cursor-pointer ${
+                    filled ? 'bg-orange-500 border-orange-700 text-white shadow' : 'bg-white border-orange-300 text-orange-400 hover:bg-orange-100'
+                  }">${i + 1}角</button>`;
+                }).join('')}
+              </div>
+              <div class="flex items-center justify-center gap-3 pt-1">
+                <button onclick="pickPriceGrid(0)" class="px-4 py-2 rounded-xl border-2 font-black text-sm cursor-pointer ${
+                  sel === 0 ? 'bg-orange-500 border-orange-700 text-white' : 'bg-white border-orange-300 text-orange-800 hover:bg-orange-100'
+                }">0 格（0 角）</button>
+                <button onclick="confirmPriceGrid()" class="bg-orange-600 hover:bg-orange-700 text-white font-black text-sm px-5 py-2 rounded-xl shadow btn-3d cursor-pointer">
+                  確認十格圖比例
+                </button>
+              </div>
+            </div>
+
+            <!-- 微步驟 2：最終答案輸入（預設鎖定） -->
+            ${renderDollarCentLockForm(app.st.gridConfirmed, 'checkStage1PriceTag()')}
+          </div>
+        `;
+        return;
+      }
+
+      // (B) 散銀清點與十格角子進位盒
+      if (app.mode === 'coins' && q.type === 'ten_box') {
+        const boxSum = app.st.tenBoxCents.reduce((a, b) => a + b, 0);
+        const boxFull = boxSum === 10;
+        const allMoved = app.st.pool.every(c => c.moved);
+        const readyToUnlock = allMoved && !boxFull && app.st.overflowWait.length === 0;
+        app.st.unlocked = readyToUnlock;
+
+        ws.innerHTML = `
+          <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="bg-amber-100 text-amber-900 font-black text-sm px-3 py-1 rounded-full">題型 B：散銀清點與十格角子進位盒（${q.title}）</span>
+              <span class="text-sm font-black text-slate-500">微步驟：先將全部硬幣分類及進位，才解鎖答案格</span>
+            </div>
+            <p class="text-lg font-black text-slate-800">${q.prompt}</p>
+
+            <!-- 待分類散銀池 -->
+            <div class="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-4">
+              <div class="text-sm font-black text-slate-600 mb-2">👇 點擊下方每一枚硬幣放入對應區域（剩餘未分類：${app.st.pool.filter(c => !c.moved).length} 枚）</div>
+              <div class="flex flex-wrap items-center gap-3 min-h-[68px]">
+                ${app.st.pool.map(item => item.moved ? '' : `
+                  <button onclick="moveCoinToBox(${item.id})" class="p-1 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-400 shadow-sm btn-3d cursor-pointer animate-pop">
+                    ${renderCoinSVG(item.val, 'w-14 h-14 sm:w-16 sm:h-16')}
+                  </button>
+                `).join('') || '<span class="text-emerald-700 font-black text-base">✅ 所有硬幣已放入下方點算區！</span>'}
+              </div>
+            </div>
+
+            <!-- 上下雙區：元托盤 ＋ 十格角子進位盒 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 元托盤 -->
+              <div class="bg-blue-50/70 rounded-2xl border-2 border-blue-300 p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="bg-blue-600 text-white font-black text-sm px-3 py-1 rounded-lg">「元」托盤</span>
+                  <span class="text-sm font-black text-blue-800">共 ${app.st.dollarTray.length} 枚（已進位 ${app.st.packedCount} 次）</span>
+                </div>
+                <div class="min-h-[92px] flex flex-wrap items-center gap-2 pt-1">
+                  ${app.st.dollarTray.map((v, idx) => `
+                    <div class="relative animate-pop">${renderCoinSVG(v, 'w-13 h-13 sm:w-14 sm:h-14')}</div>
+                  `).join('') || '<span class="text-blue-400 font-bold text-sm">尚無「元」硬幣</span>'}
+                </div>
+              </div>
+
+              <!-- 十格角子進位盒 -->
+              <div class="bg-orange-50/80 rounded-2xl border-2 ${boxFull ? 'border-amber-500 full-box-glow' : 'border-orange-300'} p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-1">
+                  <span class="bg-orange-500 text-white font-black text-sm px-3 py-1 rounded-lg">十格角子進位盒（每格 = 1 角）</span>
+                  <span class="font-black text-base ${boxFull ? 'text-amber-700' : 'text-orange-800'}">目前已裝：${boxSum} / 10 角</span>
+                </div>
+                ${renderTenSlotGridHTML(app.st.tenBoxCents)}
+                ${boxFull ? `
+                  <button onclick="packTenCentsStage1()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-base py-3 rounded-xl shadow-lg btn-3d cursor-pointer animate-bounce">
+                    ✨ 滿 10 角！點擊打包變成 1 枚「1元」飛入元托盤
+                  </button>
+                ` : '<p class="text-xs font-bold text-orange-700">提示：5角佔 5 格、2角佔 2 格、1角佔 1 格。每滿 10 格必須打包成 1 元！</p>'}
+              </div>
+            </div>
+
+            ${renderDollarCentLockForm(app.st.unlocked, 'checkStage1CoinSum()')}
+          </div>
+        `;
+        return;
+      }
+
+      // (C) 硬幣特徵篩選鏡
+      if (app.mode === 'coins' && q.type === 'feature_filter') {
+        const boxSum = app.st.tenBoxCents.reduce((a, b) => a + b, 0);
+        const boxFull = boxSum === 10;
+        const filter = app.st.filter;
+
+        const matchTarget = Object.keys(q.targetCounts).every(k => (app.st.pickedCounts[k] || 0) === q.targetCounts[k])
+          && Object.keys(app.st.pickedCounts).every(k => !app.st.pickedCounts[k] || q.targetCounts[k] === app.st.pickedCounts[k]);
+        app.st.unlocked = matchTarget && !boxFull;
+
+        const filteredCoins = HK_COINS.filter(c => {
+          if (filter === 'all') return true;
+          if (filter === 'silver') return c.colorGroup === 'silver';
+          if (filter === 'bronze') return c.colorGroup === 'bronze';
+          if (filter === 'bimetallic') return c.colorGroup === 'bimetallic';
+          if (filter === 'wave') return c.shape === 'wave';
+          if (filter === 'round') return c.shape === 'round';
+          return true;
+        });
+
+        ws.innerHTML = `
+          <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="bg-purple-100 text-purple-900 font-black text-sm px-3 py-1 rounded-full">題型 C：硬幣特徵篩選鏡（${q.title}）</span>
+            </div>
+            <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4">
+              <p class="text-lg sm:text-xl font-black text-slate-800 leading-relaxed">📝 ${q.questionText}</p>
+              <p class="text-sm font-bold text-purple-700 mt-1">💡 ${q.hintNote}</p>
+            </div>
+
+            <!-- 特徵篩選鏡按鈕列 -->
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-black text-sm text-slate-700">🔍 特徵篩選鏡：</span>
+                ${[
+                  ['all', '全部硬幣'],
+                  ['silver', '純銀色'],
+                  ['bronze', '青銅金色'],
+                  ['bimetallic', '金銀雙色'],
+                  ['wave', '十二角波浪形'],
+                  ['round', '圓形']
+                ].map(([key, label]) => `
+                  <button onclick="setCoinFilter('${key}')" class="px-3 py-1.5 rounded-xl font-black text-sm border-2 btn-3d cursor-pointer ${
+                    filter === key ? 'bg-purple-600 border-purple-700 text-white shadow' : 'bg-white border-slate-200 text-slate-700 hover:border-purple-300'
+                  }">${label}</button>
+                `).join('')}
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-3.5 flex flex-wrap items-center gap-3">
+                ${filteredCoins.map(c => `
+                  <button onclick="addFilteredCoin(${c.value})" ${boxFull ? 'disabled' : ''} class="flex flex-col items-center p-2.5 bg-white rounded-2xl border-2 border-slate-200 hover:border-purple-400 shadow-sm btn-3d cursor-pointer ${boxFull ? 'opacity-40 cursor-not-allowed' : ''}">
+                    ${renderCoinSVG(c.value, 'w-14 h-14')}
+                    <span class="text-xs font-black text-slate-700 mt-1">點擊加入 ${c.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 已選硬幣清單 + 元托盤 + 十格進位盒 -->
+            <div class="flex items-center justify-between flex-wrap gap-2 bg-slate-100 px-4 py-2.5 rounded-xl">
+              <div class="text-sm font-black text-slate-700">
+                已選出硬幣：${Object.entries(app.st.pickedCounts).filter(([,cnt]) => cnt > 0).map(([v, cnt]) => `${getMoneyLabel('coins', Number(v))} × ${cnt}枚`).join('、') || '尚未選取'}
+              </div>
+              <button onclick="clearFilteredCoins()" class="text-xs font-black bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1.5 rounded-lg cursor-pointer">清空重選</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-blue-50/70 rounded-2xl border-2 border-blue-300 p-4">
+                <div class="font-black text-sm text-blue-800 mb-2">「元」托盤（已進位 ${app.st.packedCount} 次）</div>
+                <div class="flex flex-wrap gap-2 min-h-[72px]">
+                  ${app.st.dollarTray.map(v => renderCoinSVG(v, 'w-13 h-13')).join('') || '<span class="text-sm text-blue-400 font-bold">尚無「元」硬幣</span>'}
+                </div>
+              </div>
+              <div class="bg-orange-50/80 rounded-2xl border-2 ${boxFull ? 'border-amber-500 full-box-glow' : 'border-orange-300'} p-4 space-y-2.5">
+                <div class="flex justify-between font-black text-sm text-orange-900">
+                  <span>十格角子進位盒</span>
+                  <span>${boxSum} / 10 角</span>
+                </div>
+                ${renderTenSlotGridHTML(app.st.tenBoxCents)}
+                ${boxFull ? `
+                  <button onclick="packTenCentsFeature()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black py-2.5 rounded-xl shadow btn-3d cursor-pointer animate-bounce">
+                    ✨ 滿 10 角！打包變成 1 元
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            ${!matchTarget ? '<div class="text-sm font-black text-amber-700 bg-amber-50 border border-amber-200 p-3 rounded-xl">🔒 請先根據題目描述，用篩選鏡選出完全符合種類與枚數的硬幣，答案格才會解鎖！</div>' : ''}
+            ${renderDollarCentLockForm(app.st.unlocked, 'checkStage1CoinSum()')}
+          </div>
+        `;
+        return;
+      }
+
+      // 紙幣模式第一關
+      renderStage1Notes(ws, q);
+    }
+
+    function renderTenSlotGridHTML(centsArr) {
+      const cells = [];
+      const colors = {
+        5: 'bg-amber-600 text-white border-amber-800',
+        2: 'bg-orange-400 text-amber-950 border-orange-700',
+        1: 'bg-yellow-300 text-amber-950 border-amber-500'
+      };
+      centsArr.forEach(val => {
+        for (let i = 0; i < val; i++) {
+          cells.push({ filled: true, label: i === 0 ? `${val}角` : '•', cls: colors[val] || colors[1] });
+        }
+      });
+      while (cells.length < 10) {
+        cells.push({ filled: false, label: `${cells.length + 1}`, cls: 'bg-white/80 text-orange-300 border-orange-200 border-dashed' });
+      }
+      return `<div class="grid grid-cols-5 gap-1.5">
+        ${cells.slice(0, 10).map(c => `
+          <div class="h-11 rounded-xl border-2 flex items-center justify-center font-black text-xs sm:text-sm ${c.cls}">${c.label}</div>
+        `).join('')}
+      </div>`;
+    }
+
+    function renderDollarCentLockForm(unlocked, submitCall) {
+      if (!unlocked) {
+        return `
+          <div class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-4 flex items-center justify-center gap-2 text-slate-500 font-black text-base">
+            <span>🔒</span>
+            <span>請先完成上方的視覺操作步驟，答案輸入格才會解鎖！</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3 animate-pop">
+          <span class="font-black text-lg text-emerald-950">🔓 合共：</span>
+          <input id="ansDollars" type="number" min="0" max="999" placeholder="?" class="w-24 border-2 border-blue-400 rounded-xl px-3 py-2 text-2xl font-black text-center bg-white outline-none" />
+          <span class="font-black text-xl text-blue-800">元</span>
+          <input id="ansCents" type="number" min="0" max="99" placeholder="?" class="w-24 border-2 border-orange-400 rounded-xl px-3 py-2 text-2xl font-black text-center bg-white outline-none" />
+          <span class="font-black text-xl text-orange-800">角</span>
+          <button onclick="${submitCall}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-lg px-6 py-2.5 rounded-xl shadow-md btn-3d cursor-pointer">
+            ✅ 提交答案
+          </button>
+        </div>
+      `;
+    }
+
+    // 第一關（硬幣）互動處理
+    window.pickPriceGrid = function(n) {
+      SoundFX.click();
+      app.st.selectedGridCents = n;
+      app.st.gridConfirmed = false;
+      renderWorkspace();
+    };
+
+    window.confirmPriceGrid = function() {
+      const q = getCurrentQuestion();
+      if (app.st.selectedGridCents === null) return;
+      if (app.st.selectedGridCents !== q.cents) {
+        AntiGuess.recordWrong();
+        showVisualFeedback({
+          title: '十格比例圖格數不正確',
+          visualHTML: `<div class="text-2xl font-black text-orange-700">${q.tag} ➔ 小數點後第一位是 ${q.cents}</div>`,
+          message: `小數點後第一位數字代表「角」。請觀察價錢牌 <b>${q.tag}</b> 小數點後的第一個數字，在十格圖中點選對應的格數！`
+        });
+        return;
+      }
+      SoundFX.coin();
+      app.st.gridConfirmed = true;
+      renderWorkspace();
+    };
+
+    window.checkStage1PriceTag = function() {
+      const q = getCurrentQuestion();
+      const d = parseInt(document.getElementById('ansDollars').value, 10);
+      const c = parseInt(document.getElementById('ansCents').value, 10);
+      if (Number.isNaN(d) || Number.isNaN(c)) return;
+
+      // 針對 $7.20 誤填 7元20角 的專屬視覺反饋
+      if (c >= 10) {
+        AntiGuess.recordWrong();
+        const eqDollars = (c / 10).toFixed(1).replace('.0', '');
+        showVisualFeedback({
+          icon: '📦',
+          title: '常見陷阱提示：切勿把小數後兩位當作「角」！',
+          visualHTML: `<div class="space-y-2">
+            <div class="font-black text-rose-700 text-lg">你填寫了 ${c} 角 ＝ 裝滿 ${ eqDollars } 個十格進位盒（即 ${eqDollars} 元）！</div>
+            <div class="grid grid-cols-10 gap-1 max-w-xs mx-auto">${Array.from({length: Math.min(20, c)}, () => `<div class="h-6 bg-orange-500 rounded"></div>`).join('')}</div>
+          </div>`,
+          message: `每滿 10 角便要進位為 1 元，因此「角」一欄只會是 <b>0 至 9</b>。小數點後第一位才代表「角」，請看上方你剛才點選的十格圖再試一次！`
+        });
+        return;
+      }
+
+      if (d !== q.dollars || c !== q.cents) {
+        AntiGuess.recordWrong();
+        const dir = (d * 10 + c) > (q.dollars * 10 + q.cents) ? '較小' : '較大';
+        showVisualFeedback({
+          title: '金額尚未正確',
+          visualHTML: `<div class="text-2xl font-black text-slate-800">你的答案：${d} 元 ${c} 角</div>`,
+          message: `正確答案應該比你剛才輸入的金額<b>${dir}</b>。請核對藍色框（元）與橙色框（角）的數字！`
+        });
+        return;
+      }
+
+      awardWin(q.id, `做得好！你清楚分辨出 <b>${q.tag}</b> 小數點後第一位代表 <b>${q.cents} 角</b>，準確寫出 <b>${q.dollars} 元 ${q.cents} 角</b>！`);
+    };
+
+    window.moveCoinToBox = function(coinId) {
+      const boxSum = app.st.tenBoxCents.reduce((a, b) => a + b, 0);
+      if (boxSum === 10) {
+        SoundFX.wrong();
+        showVisualFeedback({
+          icon: '✨',
+          title: '十格角子進位盒已經滿 10 角！',
+          visualHTML: `<div class="text-xl font-black text-amber-700">10 角 ＝ 1 元</div>`,
+          message: '請先點擊橙色盒下方的「✨ 滿 10 角！點擊打包變成 1 元」按鈕，騰出空位後再放入其他硬幣。'
+        });
+        return;
+      }
+
+      const item = app.st.pool.find(x => x.id === coinId);
+      if (!item || item.moved) return;
+      item.moved = true;
+      SoundFX.coin();
+
+      if (item.val >= 10) {
+        app.st.dollarTray.push(item.val);
+        app.st.dollarTray.sort((a, b) => b - a);
+      } else {
+        // 角子放入十格盒，若超過 10 則拆開先填滿 10 格，餘數待打包後落入新盒
+        if (boxSum + item.val <= 10) {
+          app.st.tenBoxCents.push(item.val);
+        } else {
+          const fill = 10 - boxSum;
+          const rest = item.val - fill;
+          app.st.tenBoxCents.push(fill);
+          app.st.overflowWait.push(rest);
+        }
+      }
+      renderWorkspace();
+    };
+
+    window.packTenCentsStage1 = function() {
+      const boxSum = app.st.tenBoxCents.reduce((a, b) => a + b, 0);
+      if (boxSum < 10) return;
+      SoundFX.pack();
+      app.st.tenBoxCents = [];
+      app.st.dollarTray.push(10);
+      app.st.dollarTray.sort((a, b) => b - a);
+      app.st.packedCount += 1;
+      if (app.st.overflowWait.length > 0) {
+        app.st.tenBoxCents = [...app.st.overflowWait];
+        app.st.overflowWait = [];
+      }
+      renderWorkspace();
+    };
+
+    window.setCoinFilter = function(f) {
+      SoundFX.click();
+      app.st.filter = f;
+      renderWorkspace();
+    };
+
+    window.addFilteredCoin = function(val) {
+      const boxSum = app.st.tenBoxCents.reduce((a, b) => a + b, 0);
+      if (boxSum === 10) return;
+      SoundFX.coin();
+      app.st.pickedCounts[val] = (app.st.pickedCounts[val] || 0) + 1;
+      if (val >= 10) {
+        app.st.dollarTray.push(val);
+        app.st.dollarTray.sort((a, b) => b - a);
+      } else {
+        if (boxSum + val <= 10) {
+          app.st.tenBoxCents.push(val);
+        } else {
+          const fill = 10 - boxSum;
+          const rest = val - fill;
+          app.st.tenBoxCents = [fill];
+          app.st.overflowWait = [rest];
+        }
+      }
+      renderWorkspace();
+    };
+
+    window.clearFilteredCoins = function() {
+      SoundFX.click();
+      app.st.dollarTray = [];
+      app.st.tenBoxCents = [];
+      app.st.overflowWait = [];
+      app.st.packedCount = 0;
+      app.st.pickedCounts = {};
+      renderWorkspace();
+    };
+
+    window.packTenCentsFeature = function() {
+      SoundFX.pack();
+      app.st.tenBoxCents = app.st.overflowWait ? [...app.st.overflowWait] : [];
+      app.st.overflowWait = [];
+      app.st.dollarTray.push(10);
+      app.st.dollarTray.sort((a, b) => b - a);
+      app.st.packedCount += 1;
+      renderWorkspace();
+    };
+
+    window.checkStage1CoinSum = function() {
+      const q = getCurrentQuestion();
+      const d = parseInt(document.getElementById('ansDollars').value, 10);
+      const c = parseInt(document.getElementById('ansCents').value, 10);
+      if (Number.isNaN(d) || Number.isNaN(c)) return;
+
+      if (c >= 10) {
+        AntiGuess.recordWrong();
+        showVisualFeedback({
+          icon: '📦',
+          title: '「角」已超過 10 角！',
+          visualHTML: `<div class="text-xl font-black text-orange-700">你輸入了 ${c} 角，但每滿 10 角已打包成 1 元！</div>`,
+          message: '請觀察右方「十格角子進位盒」內目前剩餘多少格，那才是「角」的數值（0 至 9 角）。'
+        });
+        return;
+      }
+
+      const userTotal = d * 10 + c;
+      const ansTotal = q.dollars * 10 + q.cents;
+      if (userTotal !== ansTotal) {
+        AntiGuess.recordWrong();
+        const dir = userTotal > ansTotal ? '較小' : '較大';
+        showVisualFeedback({
+          title: '點算金額有誤',
+          visualHTML: `<div class="text-xl font-black text-slate-800">你輸入了 ${d} 元 ${c} 角</div>`,
+          message: `正確總額應該比 ${d} 元 ${c} 角<b>${dir}</b>！請重新數一數左方「元托盤」（包括剛才進位的 1 元）及右方「十格進位盒」剩餘的格數。`
+        });
+        return;
+      }
+
+      awardWin(
+        q.id,
+        `做得非常好！你完成了硬幣分類與十格進位，準確算出合共 <b>${q.dollars} 元 ${q.cents} 角</b>！`,
+        app.st.dollarTray.map(v => renderCoinSVG(v, 'w-11 h-11')).join('')
+      );
+    };
+
+    // 紙幣第一關渲染與邏輯
+    function renderStage1Notes(ws, q) {
+      const denoms = getActiveDenominations();
+      if (q.type === 'note_sort') {
+        const allMoved = app.st.pool.every(n => n.moved);
+        app.st.unlocked = allMoved;
+        ws.innerHTML = `
+          <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+            <span class="bg-emerald-100 text-emerald-900 font-black text-sm px-3 py-1 rounded-full">紙幣整理：${q.title}</span>
+            <p class="text-lg font-black text-slate-800">${q.prompt}</p>
+
+            <div class="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-4">
+              <div class="text-sm font-black text-slate-600 mb-2">👇 點擊散亂紙幣按面額歸類（剩餘：${app.st.pool.filter(n => !n.moved).length} 張）</div>
+              <div class="flex flex-wrap gap-3 min-h-[60px]">
+                ${app.st.pool.map(item => item.moved ? '' : `
+                  <button onclick="sortNoteToGroup(${item.id})" class="p-1 bg-white rounded-xl border-2 border-slate-200 hover:border-emerald-400 btn-3d cursor-pointer animate-pop">
+                    ${renderNoteSVG(item.val, 'w-24 h-13')}
+                  </button>
+                `).join('') || '<span class="text-emerald-700 font-black">✅ 所有紙幣已按面額由大至小歸類！</span>'}
+              </div>
+            </div>
+
+            ${renderNoteGroupBoard(denoms, app.st.grouped)}
+            ${renderNoteTotalLockForm(app.st.unlocked)}
+          </div>
+        `;
+      } else {
+        // 紙幣顏色特徵題
+        const match = Object.keys(q.targetCounts).every(k => (app.st.grouped[k] || 0) === q.targetCounts[k])
+          && Object.keys(app.st.grouped).every(k => !app.st.grouped[k] || q.targetCounts[k] === app.st.grouped[k]);
+        app.st.unlocked = match;
+
+        ws.innerHTML = `
+          <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+            <span class="bg-emerald-100 text-emerald-900 font-black text-sm px-3 py-1 rounded-full">紙幣特徵辨識：${q.title}</span>
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+              <p class="text-lg sm:text-xl font-black text-slate-800">📝 ${q.questionText}</p>
+              <p class="text-sm font-bold text-emerald-800 mt-1">${q.prompt}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              ${denoms.map(n => `
+                <button onclick="pickFeatureNote(${n.value})" class="flex flex-col items-center p-2.5 bg-white rounded-2xl border-2 border-slate-200 hover:border-emerald-500 btn-3d cursor-pointer shadow-sm">
+                  ${renderNoteSVG(n.value, 'w-24 h-13')}
+                  <span class="text-xs font-black text-slate-700 mt-1">加入 1 張 ${n.label}</span>
+                </button>
+              `).join('')}
+              <button onclick="clearFeatureNotes()" class="ml-auto bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-black text-xs px-3 py-2 rounded-xl cursor-pointer">清空重選</button>
+            </div>
+
+            ${renderNoteGroupBoard(denoms, app.st.grouped)}
+            ${!match ? '<div class="text-sm font-black text-amber-700 bg-amber-50 border border-amber-200 p-3 rounded-xl">🔒 請先選出完全符合題目顏色與張數的紙幣，才可解鎖輸入總額！</div>' : ''}
+            ${renderNoteTotalLockForm(app.st.unlocked)}
+          </div>
+        `;
+      }
+    }
+
+    function renderNoteGroupBoard(denoms, grouped) {
+      return `
+        <div class="bg-emerald-50/60 rounded-2xl border-2 border-emerald-200 p-4 space-y-2">
+          <div class="font-black text-sm text-emerald-900">📊 由大至小分組點算盤</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-${Math.min(6, denoms.length)} gap-2.5">
+            ${denoms.map(d => {
+              const cnt = grouped[d.value] || 0;
+              return `<div class="bg-white rounded-xl border-2 ${cnt > 0 ? 'border-emerald-400' : 'border-slate-200'} p-2.5 text-center space-y-1">
+                <div class="flex justify-center">${renderNoteSVG(d.value, 'w-20 h-11')}</div>
+                <div class="font-black text-sm text-slate-700">${cnt} 張</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNoteTotalLockForm(unlocked) {
+      if (!unlocked) {
+        return `<div class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-4 text-center text-slate-500 font-black">🔒 請先完成上方紙幣分組點算，答案格才會解鎖！</div>`;
+      }
+      return `
+        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3 animate-pop">
+          <span class="font-black text-lg text-emerald-950">🔓 合共：</span>
+          <input id="ansNoteTotal" type="number" min="0" max="20000" placeholder="?" class="w-32 border-2 border-emerald-500 rounded-xl px-3 py-2 text-2xl font-black text-center bg-white outline-none" />
+          <span class="font-black text-xl text-emerald-900">元</span>
+          <button onclick="checkStage1NoteSum()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-lg px-6 py-2.5 rounded-xl shadow btn-3d cursor-pointer">✅ 提交答案</button>
+        </div>
+      `;
+    }
+
+    window.sortNoteToGroup = function(id) {
+      const item = app.st.pool.find(x => x.id === id);
+      if (!item || item.moved) return;
+      item.moved = true;
+      app.st.grouped[item.val] = (app.st.grouped[item.val] || 0) + 1;
+      SoundFX.coin();
+      renderWorkspace();
+    };
+
+    window.pickFeatureNote = function(val) {
+      SoundFX.coin();
+      app.st.grouped[val] = (app.st.grouped[val] || 0) + 1;
+      renderWorkspace();
+    };
+
+    window.clearFeatureNotes = function() {
+      SoundFX.click();
+      app.st.grouped = {};
+      renderWorkspace();
+    };
+
+    window.checkStage1NoteSum = function() {
+      const q = getCurrentQuestion();
+      const val = parseInt(document.getElementById('ansNoteTotal').value, 10);
+      if (Number.isNaN(val)) return;
+      if (val !== q.total) {
+        AntiGuess.recordWrong();
+        const dir = val > q.total ? '較小' : '較大';
+        showVisualFeedback({
+          title: '紙幣總額尚未正確',
+          visualHTML: `<div class="text-2xl font-black text-slate-800">你輸入了：${val} 元</div>`,
+          message: `正確答案應該比 ${val} 元<b>${dir}</b>！請按上方「由大至小分組點算盤」逐組相加再試一次。`
+        });
+        return;
+      }
+      awardWin(q.id, `做得好！你先將紙幣由大至小分組整理，準確算出合共 <b>${q.total} 元</b>！`);
+    };
+
+    /*************************************************************************
+     * ■ 第二關：最少付幣刻度槽（「先預測、後落手」攔截機制 ＋ 數量預覽）
+     *************************************************************************/
+    function renderStage2(ws) {
+      const q = getCurrentQuestion();
+      const denoms = getActiveDenominations();
+      const unitWord = getUnitWord(app.mode);
+
+      // 雙貨品審題選圖鎖
+      if (!app.st.productSelected && q.dualItems) {
+        ws.innerHTML = `
+          <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+            <span class="bg-rose-100 text-rose-800 font-black text-sm px-3 py-1 rounded-full">微步驟 1：審題選圖（看清楚題目指定購買哪一件貨品！）</span>
+            <p class="text-lg sm:text-xl font-black text-slate-800 leading-relaxed">${q.questionText}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              ${q.dualItems.map((it, idx) => `
+                <button onclick="selectDualProduct(${idx})" class="bg-slate-50 hover:bg-sky-50 border-3 border-2 border-slate-300 hover:border-sky-500 rounded-3xl p-6 flex flex-col items-center gap-3 shadow-sm btn-3d cursor-pointer">
+                  <div class="text-6xl">${it.icon}</div>
+                  <div class="font-black text-xl text-slate-800">${it.name}</div>
+                  <div class="bg-yellow-300 border-2 border-yellow-500 font-black text-2xl px-4 py-1 rounded-xl">${it.tag}</div>
+                  <span class="text-sm font-black text-sky-700">👆 點擊選擇此貨品</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 計算尚欠金額（硬幣將「元」與「角」雙軌獨立引導）
+      const totalPlaced = app.st.placed.reduce((a, b) => a + b, 0);
+      const totalRem = q.amount - totalPlaced;
+      app.st.unlocked = totalRem === 0;
+
+      let targetD = 0, targetC = 0, placedD = 0, placedC = 0, remD = 0, remC = 0;
+      if (app.mode === 'coins') {
+        targetD = Math.floor(q.amount / 10);
+        targetC = q.amount % 10;
+        placedD = app.st.placed.filter(v => v >= 10).reduce((a, b) => a + b / 10, 0);
+        placedC = app.st.placed.filter(v => v < 10).reduce((a, b) => a + b, 0);
+        remD = targetD - placedD;
+        remC = targetC - placedC;
+      }
+
+      ws.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+          <!-- 題目卡片 -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-16 h-16 rounded-2xl bg-sky-50 border-2 border-sky-200 flex items-center justify-center text-4xl shrink-0">${q.icon}</div>
+              <div>
+                <p class="text-base sm:text-lg font-black text-slate-800 leading-snug">${q.questionText}</p>
+                <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                  <span class="bg-yellow-300 border-2 border-yellow-500 font-black text-xl px-3 py-0.5 rounded-xl">${app.mode === 'coins' ? `$${targetD}.${targetC}0` : `$${q.amount}`}</span>
+                  ${app.mode === 'coins' ? `
+                    <span class="text-slate-400 font-black">➔</span>
+                    <span class="bg-blue-100 text-blue-800 border border-blue-300 font-black px-2.5 py-0.5 rounded-lg">${targetD} 元</span>
+                    <span class="bg-orange-100 text-orange-800 border border-orange-300 font-black px-2.5 py-0.5 rounded-lg">${targetC} 角</span>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 溢出紅框提示訊息 -->
+          ${app.st.overflowMsg ? `
+            <div class="bg-rose-50 border-2 border-rose-400 text-rose-800 font-black px-4 py-3 rounded-2xl flex items-center gap-2 animate-shake">
+              <span>⚠️</span><span>${app.st.overflowMsg}</span>
+            </div>
+          ` : ''}
+
+          <!-- 比例刻度槽（硬幣雙軌／紙幣單軌） -->
+          ${app.mode === 'coins'
+            ? renderCoinDualTracks(targetD, placedD, remD, targetC, placedC, remC)
+            : renderNoteSingleTrack(q.amount, totalPlaced, totalRem)}
+
+          <!-- 「先預測、後落手」攔截對話框（當學生偷懶跳過較大可用幣值時觸發） -->
+          ${app.st.interceptPrompt ? renderInterceptBox(app.st.interceptPrompt) : ''}
+
+          <!-- 選對最大可用幣值後的「數量預測」微步驟 -->
+          ${app.st.qtyPrompt ? renderQtyPredictBox(app.st.qtyPrompt, unitWord) : ''}
+
+          <!-- 全部幣值同時展示（不預先變灰，訓練學生自行判斷） -->
+          ${!app.st.unlocked ? `
+            <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-base text-slate-800">👇 請觀察上方刻度槽尚欠的空位，自行選出「放得下而幣值最大」的${app.mode === 'coins' ? '硬幣' : '紙幣'}：</span>
+              </div>
+              <div class="grid ${app.mode === 'coins' ? 'grid-cols-4 sm:grid-cols-7' : 'grid-cols-3 sm:grid-cols-6'} gap-2.5">
+                ${denoms.map(d => {
+                  const isHighlightedLarger = app.st.interceptPrompt && app.st.interceptPrompt.largerDenom === d.value;
+                  return `<button onclick="clickStage2Denom(${d.value})" class="flex flex-col items-center justify-center p-2.5 rounded-2xl border-2 bg-white transition btn-3d cursor-pointer ${
+                    isHighlightedLarger ? 'border-amber-500 ring-4 ring-amber-300 bg-amber-50 scale-105' : 'border-slate-200 hover:border-sky-400 shadow-sm'
+                  }">
+                    ${renderMoneySVG(app.mode, d.value, app.mode === 'coins' ? 'w-14 h-14' : 'w-24 h-12')}
+                    <span class="font-black text-sm text-slate-800 mt-1">${d.label}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 已放入托盤一覽 -->
+          <div class="bg-sky-50/60 rounded-2xl border-2 border-sky-200 p-4">
+            <div class="font-black text-sm text-sky-900 mb-2">已放入刻度槽的${app.mode === 'coins' ? '硬幣' : '紙幣'}（請自己數一數共有多少${unitWord}）：</div>
+            <div class="flex flex-wrap items-center gap-2.5 min-h-[56px]">
+              ${app.st.placed.map(v => `<div class="animate-pop">${renderMoneySVG(app.mode, v, app.mode === 'coins' ? 'w-13 h-13' : 'w-22 h-12')}</div>`).join('') || '<span class="text-slate-400 font-bold text-sm">尚未放入任何貨幣</span>'}
+            </div>
+          </div>
+
+          <!-- 最終答案鎖定格 -->
+          ${!app.st.unlocked ? `
+            <div class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-4 text-center text-slate-500 font-black">
+              🔒 請先以「最大可用幣值」填滿上方刻度槽（尚欠 0），才解鎖填寫最少總${unitWord}數！
+            </div>
+          ` : `
+            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3 animate-pop">
+              <span class="font-black text-lg text-emerald-950">🔓 最少需要付${app.mode === 'coins' ? '硬幣' : '紙幣'}：</span>
+              <input id="ansStage2Count" type="number" min="1" max="99" placeholder="?" class="w-24 border-2 border-emerald-500 rounded-xl px-3 py-2 text-2xl font-black text-center bg-white outline-none" />
+              <span class="font-black text-xl text-emerald-900">${unitWord}</span>
+              <button onclick="checkStage2FinalCount()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-lg px-6 py-2.5 rounded-xl shadow btn-3d cursor-pointer">
+                ✅ 提交答案
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderCoinDualTracks(targetD, placedD, remD, targetC, placedC, remC) {
+      const placedDollarCoins = app.st.placed.filter(v => v >= 10);
+      const placedCentCoins = app.st.placed.filter(v => v < 10);
+
+      // 數量預覽或溢出紅條
+      const qp = app.st.qtyPrompt;
+      let dPreviewHTML = '', cPreviewHTML = '';
+      if (qp && qp.previewQty > 0) {
+        if (qp.denom >= 10 && targetD > 0) {
+          const unitVal = qp.denom / 10;
+          const totalPreview = unitVal * qp.previewQty;
+          const isOver = totalPreview > remD;
+          const widthPct = Math.min(95, (totalPreview / targetD) * 100);
+          dPreviewHTML = `<div style="width:${widthPct}%" class="h-full rounded-xl border-2 flex items-center justify-center font-black text-xs px-1 ${
+            isOver ? 'overflow-stripes border-red-700 text-white animate-shake' : 'bg-amber-200/90 border-amber-600 border-dashed text-amber-950'
+          }">預覽 ${qp.previewQty}枚${isOver ? '（超出！）' : ''}</div>`;
+        } else if (qp.denom < 10 && targetC > 0) {
+          const totalPreview = qp.denom * qp.previewQty;
+          const isOver = totalPreview > remC;
+          const widthPct = Math.min(95, (totalPreview / targetC) * 100);
+          cPreviewHTML = `<div style="width:${widthPct}%" class="h-full rounded-xl border-2 flex items-center justify-center font-black text-xs px-1 ${
+            isOver ? 'overflow-stripes border-red-700 text-white animate-shake' : 'bg-amber-200/90 border-amber-600 border-dashed text-amber-950'
+          }">預覽 ${qp.previewQty}枚${isOver ? '（超出！）' : ''}</div>`;
+        }
+      }
+
+      return `
+        <div class="space-y-4">
+          ${targetD > 0 ? `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between flex-wrap gap-1">
+                <span class="bg-blue-600 text-white font-black text-sm px-3 py-0.5 rounded-lg">【元刻度槽】目標：${targetD} 元</span>
+                <span class="font-black text-base ${remD === 0 ? 'text-emerald-700' : 'text-rose-600'}">${remD === 0 ? '✅ 元刻度槽已填滿' : `尚欠：${remD} 元`}</span>
+              </div>
+              <div class="relative h-14 bg-slate-100 rounded-2xl border-2 border-blue-400 p-1 flex items-center overflow-hidden shadow-inner">
+                <div class="absolute inset-0 flex pointer-events-none">
+                  ${Array.from({ length: targetD }, () => `<div class="flex-1 border-r border-blue-200 last:border-r-0"></div>`).join('')}
+                </div>
+                <div class="relative z-10 flex h-full w-full items-center gap-0.5">
+                  ${placedDollarCoins.map(v => {
+                    const c = HK_COINS.find(x => x.value === v);
+                    const pct = ((v / 10) / targetD) * 100;
+                    return `<div style="width:${pct}%" class="h-full ${c.barBg} border-2 rounded-xl flex items-center justify-center font-black text-xs sm:text-sm truncate px-1 animate-pop">${c.label}</div>`;
+                  }).join('')}
+                  ${dPreviewHTML}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${targetC > 0 ? `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between flex-wrap gap-1">
+                <span class="bg-orange-500 text-white font-black text-sm px-3 py-0.5 rounded-lg">【角刻度槽】目標：${targetC} 角（共 ${targetC} 格）</span>
+                <span class="font-black text-base ${remC === 0 ? 'text-emerald-700' : 'text-rose-600'}">${remC === 0 ? '✅ 角刻度槽已填滿' : `尚欠：${remC} 角`}</span>
+              </div>
+              <div class="relative h-14 bg-slate-100 rounded-2xl border-2 border-orange-400 p-1 flex items-center overflow-hidden shadow-inner">
+                <div class="absolute inset-0 flex pointer-events-none">
+                  ${Array.from({ length: targetC }, (_, idx) => `<div class="flex-1 border-r border-orange-200 last:border-r-0 flex items-end justify-center pb-0.5 text-[10px] font-bold text-orange-300">${idx + 1}</div>`).join('')}
+                </div>
+                <div class="relative z-10 flex h-full w-full items-center gap-0.5">
+                  ${placedCentCoins.map(v => {
+                    const c = HK_COINS.find(x => x.value === v);
+                    const pct = (v / targetC) * 100;
+                    return `<div style="width:${pct}%" class="h-full ${c.barBg} border-2 rounded-xl flex items-center justify-center font-black text-xs sm:text-sm truncate px-1 animate-pop">${c.label}</div>`;
+                  }).join('')}
+                  ${cPreviewHTML}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderNoteSingleTrack(target, placed, rem) {
+      const qp = app.st.qtyPrompt;
+      let previewHTML = '';
+      if (qp && qp.previewQty > 0) {
+        const totalPreview = qp.denom * qp.previewQty;
+        const isOver = totalPreview > rem;
+        const widthPct = Math.min(95, (totalPreview / target) * 100);
+        previewHTML = `<div style="width:${widthPct}%" class="h-full rounded-xl border-2 flex items-center justify-center font-black text-xs px-1 ${
+          isOver ? 'overflow-stripes border-red-700 text-white animate-shake' : 'bg-amber-200/90 border-amber-600 border-dashed text-amber-950'
+        }">預覽 ${qp.previewQty}張${isOver ? '（超出！）' : ''}</div>`;
+      }
+      const step = target > 500 ? 100 : (target > 200 ? 50 : 10);
+      const ticks = Math.max(1, Math.min(30, Math.round(target / step)));
+
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="bg-emerald-600 text-white font-black text-sm px-3 py-0.5 rounded-lg">【紙幣比例刻度槽】目標：${target} 元</span>
+            <span class="font-black text-base ${rem === 0 ? 'text-emerald-700' : 'text-rose-600'}">${rem === 0 ? '✅ 已填滿' : `尚欠：${rem} 元`}</span>
+          </div>
+          <div class="relative h-16 bg-slate-100 rounded-2xl border-2 border-emerald-400 p-1 flex items-center overflow-hidden shadow-inner">
+            <div class="absolute inset-0 flex pointer-events-none">
+              ${Array.from({ length: ticks }, () => `<div class="flex-1 border-r border-emerald-200 last:border-r-0"></div>`).join('')}
+            </div>
+            <div class="relative z-10 flex h-full w-full items-center gap-0.5">
+              ${app.st.placed.map(v => {
+                const n = HK_NOTES.find(x => x.value === v);
+                const pct = (v / target) * 100;
+                return `<div style="width:${pct}%" class="h-full ${n.barBg} border-2 rounded-xl flex items-center justify-center font-black text-xs sm:text-sm truncate px-1 animate-pop">${n.label}</div>`;
+              }).join('')}
+              ${previewHTML}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInterceptBox(ip) {
+      const smallLbl = getMoneyLabel(app.mode, ip.chosenSmall);
+      const largeLbl = getMoneyLabel(app.mode, ip.largerDenom);
+      return `
+        <div class="bg-amber-50 border-3 border-2 border-amber-500 rounded-2xl p-4 space-y-3 animate-pop shadow-md">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🛑</span>
+            <div class="font-black text-base sm:text-lg text-amber-950 leading-snug">
+              慢著！你點選了較小的 <b>${smallLbl}</b>，但請觀察剩餘空位（尚欠 <b>${ip.remText}</b>）：<br/>
+              幣值更大的 <span class="bg-amber-300 px-2 py-0.5 rounded-lg">${largeLbl}</span> 放得下嗎？
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="answerIntercept(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl shadow btn-3d cursor-pointer">
+              ✅ 放得下！（應該先選 ${largeLbl}）
+            </button>
+            <button onclick="answerIntercept(false)" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-black py-2.5 rounded-xl btn-3d cursor-pointer">
+              ❌ 放不下
+            </button>
+          </div>
+          ${ip.wrongHint ? `<p class="text-sm font-black text-rose-700">${ip.wrongHint}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function renderQtyPredictBox(qp, unitWord) {
+      const lbl = getMoneyLabel(app.mode, qp.denom);
+      return `
+        <div class="bg-indigo-50 border-2 border-indigo-400 rounded-2xl p-4 space-y-3 animate-pop shadow-md">
+          <div class="flex items-center gap-3">
+            ${renderMoneySVG(app.mode, qp.denom, app.mode === 'coins' ? 'w-12 h-12' : 'w-20 h-11')}
+            <div class="font-black text-base sm:text-lg text-indigo-950">
+              選對了最大可用幣值 <b>${lbl}</b>！<br/>
+              下一步預測：最多可以放入多少${unitWord} <b>${lbl}</b> 而不會超出空格？
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-2.5 max-w-md">
+            ${[1, 2, 3, 4].map(n => `
+              <button onclick="testQtyPrediction(${n})" class="py-2.5 rounded-xl font-black text-lg border-2 btn-3d cursor-pointer ${
+                qp.previewQty === n ? 'bg-indigo-600 border-indigo-800 text-white shadow' : 'bg-white border-indigo-300 text-indigo-900 hover:bg-indigo-100'
+              }">${n} ${unitWord}</button>
+            `).join('')}
+          </div>
+          ${qp.feedback ? `<p class="text-sm sm:text-base font-black text-rose-700 bg-white/80 p-2.5 rounded-xl border border-rose-200">${qp.feedback}</p>` : ''}
+        </div>
+      `;
+    }
+
+    window.selectDualProduct = function(idx) {
+      const q = getCurrentQuestion();
+      const chosen = q.dualItems[idx];
+      if (!chosen.isTarget) {
+        AntiGuess.recordWrong();
+        showVisualFeedback({
+          icon: '👀',
+          title: '審題陷阱！看清楚題目買甚麼貨品！',
+          visualHTML: `<div class="text-2xl font-black text-rose-700">你選了「${chosen.name} (${chosen.tag})」</div>`,
+          message: `請重新細讀題目文字，找出題目真正指定購買的貨品名稱，不要被旁邊的價錢牌干擾！`
+        });
+        return;
+      }
+      SoundFX.coin();
+      app.st.productSelected = true;
+      renderWorkspace();
+    };
+
+    window.clickStage2Denom = function(val) {
+      const q = getCurrentQuestion();
+      const denoms = getActiveDenominations();
+      app.st.overflowMsg = null;
+
+      if (app.mode === 'coins') {
+        const targetD = Math.floor(q.amount / 10);
+        const targetC = q.amount % 10;
+        const placedD = app.st.placed.filter(v => v >= 10).reduce((a, b) => a + b / 10, 0);
+        const placedC = app.st.placed.filter(v => v < 10).reduce((a, b) => a + b, 0);
+        const remD = targetD - placedD;
+        const remC = targetC - placedC;
+
+        // 若元刻度槽尚未填滿，先處理「元」
+        if (remD > 0 && val < 10) {
+          SoundFX.wrong();
+          app.st.overflowMsg = `【元刻度槽】尚欠 ${remD} 元，請先由較大的「元」硬幣開始填滿，再處理「角」！`;
+          renderWorkspace();
+          return;
+        }
+
+        const remInTrack = val >= 10 ? remD * 10 : remC;
+        const trackDenoms = denoms.filter(d => (val >= 10 ? d.value >= 10 : d.value < 10));
+        const largestFit = trackDenoms.find(d => d.value <= remInTrack);
+
+        if (val > remInTrack) {
+          AntiGuess.recordWrong();
+          app.st.overflowMsg = `${getMoneyLabel('coins', val)} 超出剩餘空位（尚欠 ${val >= 10 ? remD + ' 元' : remC + ' 角'}），放不下！請選擇較小的幣值。`;
+          app.st.interceptPrompt = null;
+          app.st.qtyPrompt = null;
+          renderWorkspace();
+          return;
+        }
+
+        if (largestFit && val < largestFit.value) {
+          SoundFX.wrong();
+          app.st.qtyPrompt = null;
+          app.st.interceptPrompt = {
+            chosenSmall: val,
+            largerDenom: largestFit.value,
+            remText: val >= 10 ? `${remD} 元` : `${remC} 角`,
+            wrongHint: null
+          };
+          renderWorkspace();
+          return;
+        }
+
+        // 選對最大可用硬幣 -> 進入數量預測微步驟
+        SoundFX.click();
+        app.st.interceptPrompt = null;
+        app.st.qtyPrompt = {
+          denom: val,
+          maxFit: Math.floor(remInTrack / val),
+          previewQty: 0,
+          feedback: null
+        };
+        renderWorkspace();
+      } else {
+        // 紙幣模式
+        const totalPlaced = app.st.placed.reduce((a, b) => a + b, 0);
+        const rem = q.amount - totalPlaced;
+        const largestFit = denoms.find(d => d.value <= rem);
+
+        if (val > rem) {
+          AntiGuess.recordWrong();
+          app.st.overflowMsg = `${getMoneyLabel('notes', val)} 超出剩餘空位（尚欠 ${rem} 元），放不下！`;
+          app.st.interceptPrompt = null;
+          app.st.qtyPrompt = null;
+          renderWorkspace();
+          return;
+        }
+
+        if (largestFit && val < largestFit.value) {
+          SoundFX.wrong();
+          app.st.qtyPrompt = null;
+          app.st.interceptPrompt = {
+            chosenSmall: val,
+            largerDenom: largestFit.value,
+            remText: `${rem} 元`,
+            wrongHint: null
+          };
+          renderWorkspace();
+          return;
+        }
+
+        SoundFX.click();
+        app.st.interceptPrompt = null;
+        app.st.qtyPrompt = {
+          denom: val,
+          maxFit: Math.floor(rem / val),
+          previewQty: 0,
+          feedback: null
+        };
+        renderWorkspace();
+      }
+    };
+
+    window.answerIntercept = function(saysFits) {
+      const ip = app.st.interceptPrompt;
+      if (!ip) return;
+      const largeLbl = getMoneyLabel(app.mode, ip.largerDenom);
+      if (!saysFits) {
+        AntiGuess.recordWrong();
+        ip.wrongHint = `請再看清楚：尚欠 ${ip.remText}，而 ${largeLbl} 比 ${ip.remText} 小（或相等），所以一定放得下！要令總數量最少，必須先揀放得下的最大幣值。`;
+        renderWorkspace();
+        return;
+      }
+      // 學生確認放得下 -> 自動切換至該最大可用幣值的數量預測步驟
+      const denomVal = ip.largerDenom;
+      app.st.interceptPrompt = null;
+      window.clickStage2Denom(denomVal);
+    };
+
+    window.testQtyPrediction = function(qty) {
+      const qp = app.st.qtyPrompt;
+      if (!qp) return;
+      const unitWord = getUnitWord(app.mode);
+      const lbl = getMoneyLabel(app.mode, qp.denom);
+      qp.previewQty = qty;
+
+      if (qty > qp.maxFit) {
+        AntiGuess.recordWrong();
+        qp.feedback = `⚠️ 觀察上方紅色斜紋預覽：放入 ${qty} ${unitWord} ${lbl} 會超出空位，放不下！請選擇較少數量。`;
+        renderWorkspace();
+        return;
+      }
+      if (qty < qp.maxFit) {
+        SoundFX.wrong();
+        qp.feedback = `🤔 放入 ${qty} ${unitWord} ${lbl} 後，觀察剩餘空位，還放得下多 1 ${unitWord} ${lbl} 嗎？請試試更大數量！`;
+        renderWorkspace();
+        return;
+      }
+
+      // 數量預測完全正確 -> 正式落入刻度槽
+      SoundFX.pack();
+      for (let i = 0; i < qty; i++) {
+        app.st.placed.push(qp.denom);
+      }
+      app.st.placed.sort((a, b) => b - a);
+      app.st.qtyPrompt = null;
+      renderWorkspace();
+    };
+
+    window.checkStage2FinalCount = function() {
+      const q = getCurrentQuestion();
+      const unitWord = getUnitWord(app.mode);
+      const ans = parseInt(document.getElementById('ansStage2Count').value, 10);
+      if (Number.isNaN(ans)) return;
+
+      const expected = app.st.placed.length;
+      if (ans !== expected) {
+        AntiGuess.recordWrong();
+        const dir = ans > expected ? '較小' : '較大';
+        showVisualFeedback({
+          title: '點算總數不正確',
+          visualHTML: `<div class="text-2xl font-black text-slate-800">你輸入了 ${ans} ${unitWord}</div>`,
+          message: `你已經在刻度槽拼出了正確的最少組合！正確答案比 ${ans} <b>${dir}</b>，請親眼數一數藍色托盤內共有多少${unitWord}${app.mode === 'coins' ? '硬幣' : '紙幣'}！`
+        });
+        return;
+      }
+
+      awardWin(
+        q.id,
+        `做得非常好！你每次都先選擇放得下的最大幣值並準確預測數量，最少只需要 <b>${expected} ${unitWord}</b>！`,
+        app.st.placed.map(v => renderMoneySVG(app.mode, v, app.mode === 'coins' ? 'w-11 h-11' : 'w-18 h-10')).join('')
+      );
+    };
+
+    /*************************************************************************
+     * ■ 第三關：天秤等值兌換（等臂天秤 ＋ 虛線差額格 ＋ 1元切分器 ＋ 超重壓垮反饋）
+     *************************************************************************/
+    function renderStage3(ws) {
+      const q = getCurrentQuestion();
+      const isCoin = app.mode === 'coins';
+      const unitWord = getUnitWord(app.mode);
+      const targetLbl = getMoneyLabel(app.mode, q.targetDenom);
+
+      const leftList = isCoin ? q.leftCoins : q.leftNotes;
+      const leftSum = leftList.reduce((a, b) => a + b, 0);
+      const fixedSum = q.rightFixed.reduce((a, b) => a + b, 0);
+
+      // 計算目前已兌換放入右盤的金額
+      const isSlicerMode = isCoin && q.targetDenom < 10; // 換 5角 或 2角 使用「1元切分器」
+      const piecesPerDollar = isSlicerMode ? (10 / q.targetDenom) : 1;
+      let currentTargetPieces = 0;
+      if (isSlicerMode) {
+        const slicedCount = app.st.slicedFlags.filter(Boolean).length;
+        currentTargetPieces = slicedCount * piecesPerDollar;
+      } else {
+        currentTargetPieces = app.st.addedPieces;
+      }
+
+      // 若處於荒謬大數測試預覽，用測試數量計算傾斜角
+      const effectivePieces = app.st.overloadPreviewCount > 0 ? app.st.overloadPreviewCount : currentTargetPieces;
+      const rightSum = fixedSum + effectivePieces * q.targetDenom;
+
+      // 天秤傾斜角：左重負角度（向左下傾），右重正角度（向右下傾），平衡 0 度
+      let tiltDeg = 0;
+      if (rightSum < leftSum) {
+        const ratio = (leftSum - rightSum) / leftSum;
+        tiltDeg = -Math.max(4, Math.min(16, ratio * 22));
+      } else if (rightSum > leftSum) {
+        const overRatio = (rightSum - leftSum) / leftSum;
+        tiltDeg = Math.max(8, Math.min(22, overRatio * 18));
+      }
+
+      const balanced = rightSum === leftSum && app.st.overloadPreviewCount === 0;
+      app.st.unlocked = app.st.step1Done && balanced;
+
+      ws.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+            <span class="bg-amber-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full">等值兌換挑戰</span>
+            <p class="text-lg sm:text-xl font-black text-slate-800 mt-1.5 leading-relaxed">⚖️ ${q.questionText}</p>
+          </div>
+
+          <!-- 左右等長刻度對比條 -->
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3.5 space-y-2">
+            <div class="text-xs font-black text-slate-500">📏 左右金額等長對比條：</div>
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-14 text-xs font-black text-sky-800">左盤</span>
+                <div class="flex-1 h-7 bg-sky-500 rounded-lg flex items-center justify-center text-white font-black text-xs shadow-inner">
+                  合共 ${isCoin ? (leftSum / 10) : leftSum} 元
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-14 text-xs font-black text-emerald-800">右盤</span>
+                <div class="flex-1 h-7 bg-slate-200 rounded-lg flex overflow-hidden border border-slate-300">
+                  ${fixedSum > 0 ? `<div style="width:${Math.min(100, (fixedSum / leftSum) * 100)}%" class="h-full bg-emerald-500 text-white font-black text-xs flex items-center justify-center">已知 ${isCoin ? (fixedSum / 10) : fixedSum}元</div>` : ''}
+                  ${effectivePieces > 0 ? `<div style="width:${Math.min(100 - (fixedSum / leftSum) * 100, ((effectivePieces * q.targetDenom) / leftSum) * 100)}%" class="h-full ${rightSum > leftSum ? 'overflow-stripes' : 'bg-amber-400 text-amber-950'} font-black text-xs flex items-center justify-center">${targetLbl}×${effectivePieces}</div>` : ''}
+                  ${rightSum < leftSum ? `<div class="flex-1 border-2 border-dashed border-rose-400 bg-rose-50 text-rose-700 font-black text-xs flex items-center justify-center">尚欠空位</div>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 動態等臂天秤視覺 -->
+          <div class="bg-gradient-to-b from-sky-50/70 to-slate-50 rounded-3xl border-2 border-slate-200 p-4 pt-6 pb-5 overflow-hidden">
+            <div class="text-center mb-2">
+              <span class="inline-block px-4 py-1 rounded-full font-black text-sm ${
+                balanced
+                  ? 'bg-emerald-500 text-white shadow'
+                  : rightSum > leftSum
+                    ? 'bg-rose-600 text-white animate-bounce'
+                    : 'bg-amber-200 text-amber-950'
+              }">
+                ${balanced ? '⚖️ 天秤完全水平平衡！左右金額相等！' : rightSum > leftSum ? `💥 右盤超重壓垮了！（右盤達 ${isCoin ? (rightSum / 10).toFixed(1).replace('.0','') : rightSum} 元，重過左盤！）` : '↙️ 左重右輕：右盤尚欠差額'}
+              </span>
+            </div>
+
+            <!-- 天秤橫樑與左右托盤 -->
+            <div class="relative max-w-2xl mx-auto pt-4 pb-2">
+              <div class="scale-beam" style="transform: rotate(${tiltDeg}deg);">
+                <!-- 橫樑 -->
+                <div class="h-3 bg-gradient-to-r from-slate-600 via-slate-700 to-slate-600 rounded-full mx-8 shadow"></div>
+                <div class="grid grid-cols-2 gap-6 sm:gap-12 -mt-1">
+                  <!-- 左盤（保持水平反向補償） -->
+                  <div class="scale-pan-hang flex flex-col items-center" style="transform: rotate(${-tiltDeg}deg);">
+                    <div class="w-0.5 h-8 bg-slate-400"></div>
+                    <div class="w-full bg-white border-3 border-2 border-sky-400 rounded-2xl p-3 shadow-md min-h-[104px] flex flex-wrap items-center justify-center gap-1.5">
+                      ${leftList.map(v => renderMoneySVG(app.mode, v, isCoin ? 'w-12 h-12' : 'w-20 h-11')).join('')}
+                    </div>
+                    <span class="text-xs font-black text-sky-800 mt-1">左盤原有貨幣</span>
+                  </div>
+
+                  <!-- 右盤 -->
+                  <div class="scale-pan-hang flex flex-col items-center" style="transform: rotate(${-tiltDeg}deg);">
+                    <div class="w-0.5 h-8 bg-slate-400"></div>
+                    <div class="w-full bg-white border-3 border-2 ${balanced ? 'border-emerald-500' : rightSum > leftSum ? 'border-rose-500 bg-rose-50' : 'border-amber-400'} rounded-2xl p-3 shadow-md min-h-[104px] flex flex-wrap items-center justify-center gap-1.5">
+                      ${q.rightFixed.map(v => renderMoneySVG(app.mode, v, isCoin ? 'w-12 h-12' : 'w-20 h-11')).join('')}
+                      ${Array.from({ length: Math.min(24, effectivePieces) }, () =>
+                        `<div class="animate-pop ring-2 ring-amber-400 rounded-full">${renderMoneySVG(app.mode, q.targetDenom, isCoin ? 'w-11 h-11' : 'w-18 h-10')}</div>`
+                      ).join('')}
+                      ${effectivePieces > 24 ? `<span class="font-black text-rose-700 text-sm">…共 ${effectivePieces} ${unitWord}！</span>` : ''}
+                      ${!balanced && app.st.overloadPreviewCount === 0 ? `<span class="px-2.5 py-1 rounded-xl border-2 border-dashed border-rose-400 text-rose-600 font-black text-xs">尚欠虛線格</span>` : ''}
+                    </div>
+                    <span class="text-xs font-black text-emerald-800 mt-1">右盤兌換貨幣</span>
+                  </div>
+                </div>
+              </div>
+              <!-- 中央支點底座 -->
+              <div class="flex flex-col items-center -mt-10 pointer-events-none">
+                <div class="w-7 h-7 rounded-full bg-amber-500 border-4 border-slate-700 shadow"></div>
+                <div class="w-0 h-0 border-l-[22px] border-l-transparent border-r-[22px] border-r-transparent border-b-[38px] border-b-slate-700"></div>
+                <div class="w-28 h-2.5 bg-slate-800 rounded-full"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 微步驟 1：先確認右盤還欠多少元 -->
+          <div class="bg-sky-50 rounded-2xl border-2 border-sky-200 p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <span class="font-black text-base text-sky-950">微步驟 1：觀察右盤的虛線空位，右邊還欠多少元才與左邊相等？</span>
+              ${app.st.step1Done ? `<span class="bg-emerald-600 text-white text-xs font-black px-3 py-1 rounded-full">✅ 已確認差額：${isCoin ? q.diffDollars : q.diffAmount} 元</span>` : ''}
+            </div>
+            ${!app.st.step1Done ? `
+              <div class="grid grid-cols-4 gap-2.5 max-w-md">
+                ${q.diffChoices.map(ch => `
+                  <button onclick="answerStage3Diff(${ch})" class="bg-white hover:bg-sky-100 border-2 border-sky-300 font-black text-lg py-2.5 rounded-xl btn-3d cursor-pointer text-sky-900">
+                    ${ch} 元
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 微步驟 2：核心視覺轉化（1元切分器 或 逐枚放入目標貨幣） -->
+          ${app.st.step1Done ? `
+            <div class="bg-amber-50 rounded-2xl border-2 border-amber-300 p-4 space-y-3 animate-pop">
+              ${isSlicerMode ? `
+                <div class="font-black text-base text-amber-950">
+                  ✂️ 微步驟 2（1元切分器）：右盤還欠 <b>${q.diffDollars} 個「1元虛線格」</b>，但題目要求換成 <b>${targetLbl}</b>。<br/>
+                  請親手逐一點擊下方的「1元虛線格」，把每 1 元切開變成 <b>${piecesPerDollar} 枚 ${targetLbl}</b>！
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-${Math.min(4, q.diffDollars)} gap-3">
+                  ${app.st.slicedFlags.map((sliced, idx) => sliced ? `
+                    <div class="bg-white border-2 border-emerald-400 rounded-2xl p-3 flex flex-col items-center gap-1.5 animate-pop">
+                      <span class="text-xs font-black text-emerald-700">第 ${idx + 1} 個 1元已切開 ＝ ${piecesPerDollar} 枚 ${targetLbl}</span>
+                      <div class="flex flex-wrap justify-center gap-1">
+                        ${Array.from({ length: piecesPerDollar }, () => renderCoinSVG(q.targetDenom, 'w-11 h-11')).join('')}
+                      </div>
+                    </div>
+                  ` : `
+                    <button onclick="sliceOneDollarCell(${idx})" class="bg-white hover:bg-amber-100 border-2 border-dashed border-rose-400 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 btn-3d cursor-pointer">
+                      <span class="text-2xl">✂️</span>
+                      <span class="font-black text-base text-rose-700">1 元虛線格</span>
+                      <span class="text-xs font-bold text-slate-600">點擊切開成 ${targetLbl}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="font-black text-base text-amber-950">
+                  ➕ 微步驟 2：右盤還欠 <b>${isCoin ? q.diffDollars : q.diffAmount} 元</b>，請點擊按鈕將 <b>${targetLbl}</b> 放入右盤，直至天秤完全水平平衡！
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button onclick="adjustStage3Pieces(1)" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-5 py-2.5 rounded-xl shadow btn-3d cursor-pointer flex items-center gap-2">
+                    <span>➕ 放入 1 ${unitWord} ${targetLbl}</span>
+                  </button>
+                  <button onclick="adjustStage3Pieces(-1)" class="bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-300 font-black px-4 py-2.5 rounded-xl btn-3d cursor-pointer">
+                    ➖ 收回 1 ${unitWord}
+                  </button>
+                  <span class="font-black text-base text-amber-900">目前已放入：${app.st.addedPieces} ${unitWord} ${targetLbl}</span>
+                </div>
+              `}
+            </div>
+          ` : ''}
+
+          <!-- 試數驗證／最終答案輸入區（若未平衡前亂撞大數，直接倒上右盤壓垮天秤展示後果） -->
+          <div class="${app.st.unlocked ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-300'} border-2 rounded-2xl p-4 space-y-2">
+            ${!app.st.unlocked ? `
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-black text-sm text-slate-600">🔒 完成上方切分或放入貨幣使天秤水平平衡後，在此填寫換出的 <b>${targetLbl}</b> 數量（亦可輸入數字於天秤測試超重效果）：</span>
+                <div class="flex items-center gap-2">
+                  <input id="testGuessCount" type="number" min="1" max="99" placeholder="試數" class="w-20 border-2 border-slate-300 rounded-xl px-2 py-1.5 text-lg font-black text-center bg-white outline-none" />
+                  <button onclick="testStage3GuessOnScale()" class="bg-slate-700 hover:bg-slate-800 text-white font-black text-sm px-3.5 py-2 rounded-xl btn-3d cursor-pointer">放上天秤驗證</button>
+                </div>
+              </div>
+            ` : `
+              <div class="flex flex-wrap items-center justify-center gap-3 animate-pop">
+                <span class="font-black text-lg text-emerald-950">🔓 天秤已平衡！請數一數右盤剛換出的 ${targetLbl} 共有：</span>
+                <input id="ansStage3Count" type="number" min="1" max="99" placeholder="?" class="w-24 border-2 border-emerald-500 rounded-xl px-3 py-2 text-2xl font-black text-center bg-white outline-none" />
+                <span class="font-black text-xl text-emerald-900">${unitWord}</span>
+                <button onclick="checkStage3Answer()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-lg px-6 py-2.5 rounded-xl shadow btn-3d cursor-pointer">✅ 提交答案</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    window.answerStage3Diff = function(val) {
+      const q = getCurrentQuestion();
+      const expected = app.mode === 'coins' ? q.diffDollars : q.diffAmount;
+      if (val !== expected) {
+        AntiGuess.recordWrong();
+        const leftList = app.mode === 'coins' ? q.leftCoins : q.leftNotes;
+        const leftDollars = app.mode === 'coins' ? leftList.reduce((a, b) => a + b, 0) / 10 : leftList.reduce((a, b) => a + b, 0);
+        const rightFixedDollars = app.mode === 'coins' ? q.rightFixed.reduce((a, b) => a + b, 0) / 10 : q.rightFixed.reduce((a, b) => a + b, 0);
+        showVisualFeedback({
+          title: '差額計算尚未正確',
+          visualHTML: `<div class="text-xl font-black text-slate-800">左盤合共 ${leftDollars} 元 ｜ 右盤已有 ${rightFixedDollars} 元</div>`,
+          message: `請觀察上方對比條：左盤是 <b>${leftDollars} 元</b>，減去右盤已有的 <b>${rightFixedDollars} 元</b>，還欠多少元？`
+        });
+        return;
+      }
+      SoundFX.coin();
+      app.st.step1Done = true;
+      app.st.overloadPreviewCount = 0;
+      renderWorkspace();
+    };
+
+    window.sliceOneDollarCell = function(idx) {
+      app.st.overloadPreviewCount = 0;
+      app.st.slicedFlags[idx] = true;
+      SoundFX.slice();
+      renderWorkspace();
+    };
+
+    window.adjustStage3Pieces = function(delta) {
+      app.st.overloadPreviewCount = 0;
+      const next = app.st.addedPieces + delta;
+      if (next < 0 || next > 30) return;
+      app.st.addedPieces = next;
+      SoundFX.coin();
+      renderWorkspace();
+    };
+
+    // 學生若不肯做步驟而胡亂輸入一個大數字測試 -> 真實倒上右盤壓垮天秤，絕不給答案
+    window.testStage3GuessOnScale = function() {
+      const q = getCurrentQuestion();
+      const isCoin = app.mode === 'coins';
+      const unitWord = getUnitWord(app.mode);
+      const targetLbl = getMoneyLabel(app.mode, q.targetDenom);
+      const guess = parseInt(document.getElementById('testGuessCount').value, 10);
+      if (Number.isNaN(guess) || guess <= 0) return;
+
+      AntiGuess.recordWrong();
+      app.st.overloadPreviewCount = guess;
+      renderWorkspace();
+
+      const guessVal = guess * q.targetDenom;
+      const fixedVal = q.rightFixed.reduce((a, b) => a + b, 0);
+      const rightTotalDollars = isCoin ? ((fixedVal + guessVal) / 10).toFixed(1).replace('.0', '') : (fixedVal + guessVal);
+      const leftTotalDollars = isCoin ? (q.leftCoins.reduce((a, b) => a + b, 0) / 10) : q.leftNotes.reduce((a, b) => a + b, 0);
+
+      if (guess !== q.answerCount) {
+        const isTooBig = guess > q.answerCount;
+        showVisualFeedback({
+          icon: isTooBig ? '💥' : '⚖️',
+          title: isTooBig ? '天秤右盤嚴重超重了！' : '天秤仍然未能平衡！',
+          visualHTML: `<div class="text-xl font-black ${isTooBig ? 'text-rose-700' : 'text-amber-800'}">
+            放入 ${guess} ${unitWord} ${targetLbl} 後，右盤合共達 ${rightTotalDollars} 元（左盤只有 ${leftTotalDollars} 元）！
+          </div>`,
+          message: `你輸入的數量<b>${isTooBig ? '太大了' : '太小了'}</b>！正確答案應該比 ${guess} <b>${isTooBig ? '較小' : '較大'}</b>。請先完成畫面上的視覺虛線格步驟，親眼令天秤平衡！`
+        });
+      }
+    };
+
+    window.checkStage3Answer = function() {
+      const q = getCurrentQuestion();
+      const unitWord = getUnitWord(app.mode);
+      const targetLbl = getMoneyLabel(app.mode, q.targetDenom);
+      const val = parseInt(document.getElementById('ansStage3Count').value, 10);
+      if (Number.isNaN(val)) return;
+
+      if (val !== q.answerCount) {
+        AntiGuess.recordWrong();
+        const dir = val > q.answerCount ? '較小' : '較大';
+        showVisualFeedback({
+          title: '點算數量有誤',
+          visualHTML: `<div class="text-2xl font-black text-slate-800">你輸入了 ${val} ${unitWord}</div>`,
+          message: `天秤已經平衡了！正確答案應該比 ${val} <b>${dir}</b>，請數一數右盤內有黃色光圈標示的 <b>${targetLbl}</b> 共有多少${unitWord}！`
+        });
+        return;
+      }
+
+      awardWin(
+        q.id,
+        `太棒了！你透過天秤差額與切分工具，親手將差額兌換成 <b>${q.answerCount} ${unitWord} ${targetLbl}</b>，令天秤完全平衡！`
+      );
+    };
+
+    /*************************************************************************
+     * ■ 第四關：購物拆銀找續（購物車審題 ＋ 實物推錢盤 ＋ 🔨 兌換小槌仔）
+     *************************************************************************/
+    const HAMMER_SPLIT_RULES = {
+      coins: {
+        100: [50, 20, 20, 10], // 10元 -> 5元+2元+2元+1元
+        50:  [20, 20, 10],     // 5元  -> 2元+2元+1元
+        20:  [10, 10],         // 2元  -> 1元+1元
+        10:  [5, 2, 2, 1],     // 1元  -> 5角+2角+2角+1角（直觀借1元=10角）
+        5:   [2, 2, 1],        // 5角  -> 2角+2角+1角
+        2:   [1, 1]            // 2角  -> 1角+1角
+      },
+      notes: {
+        1000: [500, 500],
+        500:  [100, 100, 100, 100, 100],
+        100:  [50, 20, 20, 10],
+        50:   [20, 20, 10],
+        20:   [10, 10]
+      }
+    };
+
+    function getCartCost(q) {
+      let sum = 0;
+      q.shelf.forEach(item => {
+        const qty = app.st.cart[item.id] || 0;
+        sum += qty * item.price;
+      });
+      return sum;
+    }
+
+    function renderStage4(ws) {
+      const q = getCurrentQuestion();
+      const isCoin = app.mode === 'coins';
+      const cartCost = getCartCost(q);
+      const paySum = app.st.payTray.reduce((a, b) => a + b, 0);
+      const payRem = cartCost - paySum;
+
+      const walletCentsOnly = isCoin ? app.st.wallet.filter(v => v < 10) : [];
+      const walletCentsSum = walletCentsOnly.reduce((a, b) => a + b, 0);
+
+      ws.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+            <span class="bg-sky-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">購物與拆銀找續挑戰</span>
+            <p class="text-lg sm:text-xl font-black text-slate-800 mt-1.5 leading-relaxed">🛒 ${q.questionText}</p>
+          </div>
+
+          <!-- 微步驟 1：貨架審題選貨入購物車 -->
+          <div class="bg-slate-50 rounded-2xl border-2 ${app.st.step1Confirmed ? 'border-emerald-300' : 'border-slate-300'} p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="font-black text-base text-slate-800">微步驟 1（審題選貨）：看清題目購買哪一件貨品及數量，加入購物車</span>
+              ${app.st.step1Confirmed ? `<span class="bg-emerald-600 text-white text-xs font-black px-3 py-1 rounded-full">✅ 已確認需付：${isCoin ? formatCoinText(cartCost) : cartCost + ' 元'}</span>` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-${Math.min(4, q.shelf.length)} gap-3">
+              ${q.shelf.map(item => {
+                const qty = app.st.cart[item.id] || 0;
+                return `<div class="bg-white rounded-2xl border-2 ${qty > 0 ? 'border-sky-500 shadow' : 'border-slate-200'} p-3 flex flex-col items-center gap-1.5">
+                  <div class="text-4xl">${item.icon}</div>
+                  <div class="font-black text-base text-slate-800">${item.name}</div>
+                  <div class="bg-yellow-300 border border-yellow-500 font-black text-base px-2.5 py-0.5 rounded-lg">${item.tag}</div>
+                  ${!app.st.step1Confirmed ? `
+                    <div class="flex items-center gap-2 pt-1">
+                      <button onclick="updateCartItem('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black cursor-pointer">－</button>
+                      <span class="font-black text-lg w-6 text-center text-sky-700">${qty}</span>
+                      <button onclick="updateCartItem('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-black cursor-pointer">＋</button>
+                    </div>
+                  ` : qty > 0 ? `<span class="text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">已選 ${qty} 件</span>` : ''}
+                </div>`;
+              }).join('')}
+            </div>
+
+            ${!app.st.step1Confirmed ? `
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                <div class="font-black text-base text-slate-700">
+                  🛒 購物車合共需付：<span class="text-sky-700 text-xl">${isCoin ? formatCoinText(cartCost) : cartCost + ' 元'}</span>
+                </div>
+                <button onclick="confirmStage4Cart()" class="bg-sky-600 hover:bg-sky-700 text-white font-black px-5 py-2.5 rounded-xl shadow btn-3d cursor-pointer">
+                  確認購物車金額 ➔ 進入付款
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 微步驟 2：我的錢包 ＋ 🔨 兌換小槌仔 ＋ 收銀付款盤 -->
+          ${app.st.step1Confirmed ? `
+            <div class="space-y-4 animate-pop">
+              <!-- 我的錢包 -->
+              <div class="bg-amber-50/70 rounded-2xl border-2 ${app.st.hammerMode ? 'border-amber-500 hammer-active-ring' : 'border-amber-300'} p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <span class="font-black text-base text-amber-950">👛 我的錢包${app.st.paidDone ? '（已付清貨款！請清點錢包內餘下的貨幣）' : ''}</span>
+                    ${!app.st.paidDone ? `<p class="text-xs font-bold text-amber-800">${app.st.hammerMode ? '🔨 小槌仔模式開啟中：請點擊錢包內較大的貨幣將其拆散成較小面額！' : '點擊錢包內的貨幣可推入下方「收銀付款盤」；若不夠散錢，請開啟右側「🔨 兌換小槌仔」！'}</p>` : ''}
+                  </div>
+
+                  ${!app.st.paidDone ? `
+                    <button onclick="toggleHammerMode()" class="px-4 py-2 rounded-xl font-black text-sm border-2 btn-3d cursor-pointer flex items-center gap-1.5 ${
+                      app.st.hammerMode
+                        ? 'bg-amber-500 border-amber-700 text-white shadow-md'
+                        : 'bg-white border-amber-400 text-amber-900 hover:bg-amber-100'
+                    }">
+                      <span class="${app.st.hammerMode ? 'hammer-icon-anim' : ''}">🔨</span>
+                      <span>${app.st.hammerMode ? '小槌仔已開啟（點擊貨幣拆散）' : '開啟兌換小槌仔（拆散大幣值）'}</span>
+                    </button>
+                  ` : (isCoin && walletCentsSum >= 10) ? `
+                    <button onclick="packWalletTenCents()" class="bg-orange-500 hover:bg-orange-600 text-white font-black text-sm px-4 py-2 rounded-xl shadow btn-3d cursor-pointer animate-bounce">
+                      ✨ 滿 10 角！打包變成 1 元整理錢包
+                    </button>
+                  ` : ''}
+                </div>
+
+                <div class="min-h-[84px] bg-white/90 rounded-2xl border border-amber-200 p-3 flex flex-wrap items-center gap-2.5 ${app.st.hammerMode ? 'hammer-cursor' : ''}">
+                  ${app.st.wallet.map((v, idx) => {
+                    const canSplit = !!HAMMER_SPLIT_RULES[app.mode][v];
+                    return `<button onclick="clickWalletMoney(${idx})" ${app.st.paidDone ? 'disabled' : ''} class="relative p-1 rounded-2xl transition btn-3d ${
+                      app.st.paidDone
+                        ? 'cursor-default'
+                        : app.st.hammerMode
+                          ? (canSplit ? 'ring-2 ring-amber-400 bg-amber-50 hover:scale-110 cursor-pointer' : 'opacity-40 cursor-not-allowed')
+                          : 'hover:bg-sky-50 cursor-pointer'
+                    } animate-pop">
+                      ${renderMoneySVG(app.mode, v, isCoin ? 'w-13 h-13 sm:w-14 sm:h-14' : 'w-22 h-12')}
+                      ${app.st.hammerMode && canSplit ? '<span class="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center shadow">🔨</span>' : ''}
+                    </button>`;
+                  }).join('') || '<span class="text-slate-400 font-bold text-sm">錢包已空</span>'}
+                </div>
+              </div>
+
+              <!-- 收銀付款盤（付款前顯示） -->
+              ${!app.st.paidDone ? `
+                <div class="bg-sky-50 rounded-2xl border-2 border-sky-300 p-4 space-y-3">
+                  <div class="flex items-center justify-between flex-wrap gap-2">
+                    <span class="font-black text-base text-sky-950">📥 收銀付款盤（需付：${isCoin ? formatCoinText(cartCost) : cartCost + ' 元'}）</span>
+                    <span class="font-black text-base ${payRem === 0 ? 'text-emerald-700' : payRem > 0 ? 'text-rose-600' : 'text-purple-700'}">
+                      ${payRem === 0 ? '✅ 金額剛好！請點擊下方確認付款' : payRem > 0 ? `尚需放入：${isCoin ? formatCoinText(payRem) : payRem + ' 元'}` : `多放了：${isCoin ? formatCoinText(-payRem) : (-payRem) + ' 元'}（點擊貨幣退回錢包）`}
+                    </span>
+                  </div>
+
+                  <div class="min-h-[80px] bg-white rounded-2xl border-2 border-dashed border-sky-300 p-3 flex flex-wrap items-center gap-2.5">
+                    ${app.st.payTray.map((v, idx) => `
+                      <button onclick="returnPayTrayMoney(${idx})" class="p-1 rounded-2xl hover:bg-rose-50 btn-3d cursor-pointer animate-pop" title="點擊退回錢包">
+                        ${renderMoneySVG(app.mode, v, isCoin ? 'w-13 h-13' : 'w-22 h-12')}
+                      </button>
+                    `).join('') || '<span class="text-slate-400 font-bold text-sm">請點擊上方錢包內的貨幣推入此收銀盤</span>'}
+                  </div>
+
+                  <button onclick="confirmStage4Payment()" ${payRem !== 0 ? 'disabled' : ''} class="w-full py-3 rounded-2xl font-black text-lg shadow btn-3d ${
+                    payRem === 0
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer animate-bounce'
+                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  }">
+                    ✅ 確認付款（收走收銀盤的貨款）
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <!-- 微步驟 3：清點餘款與「足夠／不足夠」判斷 -->
+          ${!app.st.paidDone ? `
+            <div class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-4 text-center text-slate-500 font-black">
+              🔒 請先選對貨品並用錢包付清剛好金額，最後餘款答案格才會解鎖！
+            </div>
+          ` : `
+            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-5 space-y-4 animate-pop">
+              <div class="font-black text-base text-emerald-950">🔓 微步驟 3：觀察上方「我的錢包」內剩餘的貨幣，填寫餘款${q.followUp ? '及判斷是否足夠購買下一件貨品' : ''}：</div>
+
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <span class="font-black text-lg text-slate-800">還餘：</span>
+                ${isCoin ? `
+                  <input id="ansRemainD" type="number" min="0" max="999" placeholder="?" class="w-24 border-2 border-blue-400 rounded-xl px-3 py-2 text-2xl font-black text-center bg-white outline-none" />
+                  <span class="font-black text-xl text-blue-800">元</span>
+                  <input id="ansRemainC" type="number" min="0" max="99" placeholder="?" class="w-24 border-2 border-orange-400 rounded-xl px-3 py-2 text-2xl font-black text-center bg-white outline-none" />
+                  <span class="font-black text-xl text-orange-800">角</span>
+                ` : `
+                  <input id="ansRemainNotes" type="number" min="0" max="20000" placeholder="?" class="w-32 border-2 border-emerald-500 rounded-xl px-3 py-2 text-2xl font-black text-center bg-white outline-none" />
+                  <span class="font-black text-xl text-emerald-900">元</span>
+                `}
+              </div>
+
+              ${q.followUp ? `
+                <div class="bg-white rounded-2xl border-2 border-emerald-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div class="flex items-center gap-2 font-black text-base text-slate-800">
+                    <span class="text-2xl">${q.followUp.icon}</span>
+                    <span>餘下的款項（足夠 ／ 不足夠）買 <b>${q.followUp.itemName}</b>？</span>
+                  </div>
+                  <div class="flex gap-2.5">
+                    <button onclick="pickFollowUp(true)" class="px-5 py-2 rounded-xl font-black border-2 btn-3d cursor-pointer ${
+                      app.st.followUpChoice === true ? 'bg-sky-600 border-sky-800 text-white shadow' : 'bg-slate-50 border-slate-300 text-slate-700'
+                    }">足夠</button>
+                    <button onclick="pickFollowUp(false)" class="px-5 py-2 rounded-xl font-black border-2 btn-3d cursor-pointer ${
+                      app.st.followUpChoice === false ? 'bg-rose-600 border-rose-800 text-white shadow' : 'bg-slate-50 border-slate-300 text-slate-700'
+                    }">不足夠</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="text-center">
+                <button onclick="checkStage4Final()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-lg px-8 py-3 rounded-2xl shadow-md btn-3d cursor-pointer">
+                  ✅ 提交最終答案
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    window.updateCartItem = function(id, delta) {
+      SoundFX.click();
+      const cur = app.st.cart[id] || 0;
+      const next = Math.max(0, Math.min(5, cur + delta));
+      app.st.cart[id] = next;
+      renderWorkspace();
+    };
+
+    window.confirmStage4Cart = function() {
+      const q = getCurrentQuestion();
+      const match = q.shelf.every(it => (app.st.cart[it.id] || 0) === (q.requiredCart[it.id] || 0));
+      if (!match) {
+        AntiGuess.recordWrong();
+        showVisualFeedback({
+          icon: '🛒',
+          title: '購物車內的貨品或數量與題目不符！',
+          visualHTML: `<div class="text-xl font-black text-rose-700">請檢查：買哪一件貨品？買 1 件還是 2 件？</div>`,
+          message: '常見失分位是漏看「兩把」、「兩包」或選錯旁邊的貨品。請重新細讀題目再調整購物車數量！'
+        });
+        return;
+      }
+      SoundFX.coin();
+      app.st.step1Confirmed = true;
+      renderWorkspace();
+    };
+
+    window.toggleHammerMode = function() {
+      SoundFX.click();
+      app.st.hammerMode = !app.st.hammerMode;
+      renderWorkspace();
+    };
+
+    window.clickWalletMoney = function(idx) {
+      if (app.st.paidDone) return;
+      const val = app.st.wallet[idx];
+      if (app.st.hammerMode) {
+        const splitArr = HAMMER_SPLIT_RULES[app.mode][val];
+        if (!splitArr) {
+          SoundFX.wrong();
+          return;
+        }
+        SoundFX.hammer();
+        app.st.wallet.splice(idx, 1, ...splitArr);
+        app.st.wallet.sort((a, b) => b - a);
+        app.st.hammerMode = false; // 拆完一次自動切回推錢模式，操作更順暢
+        renderWorkspace();
+        return;
+      }
+
+      // 推入收銀盤
+      SoundFX.coin();
+      app.st.wallet.splice(idx, 1);
+      app.st.payTray.push(val);
+      app.st.payTray.sort((a, b) => b - a);
+      renderWorkspace();
+    };
+
+    window.returnPayTrayMoney = function(idx) {
+      if (app.st.paidDone) return;
+      SoundFX.click();
+      const val = app.st.payTray[idx];
+      app.st.payTray.splice(idx, 1);
+      app.st.wallet.push(val);
+      app.st.wallet.sort((a, b) => b - a);
+      renderWorkspace();
+    };
+
+    window.confirmStage4Payment = function() {
+      const q = getCurrentQuestion();
+      const cost = getCartCost(q);
+      const paySum = app.st.payTray.reduce((a, b) => a + b, 0);
+      if (paySum !== cost) return;
+      SoundFX.pack();
+      app.st.payTray = [];
+      app.st.paidDone = true;
+      app.st.hammerMode = false;
+      renderWorkspace();
+    };
+
+    window.packWalletTenCents = function() {
+      const cents = app.st.wallet.filter(v => v < 10).sort((a, b) => b - a);
+      const sum = cents.reduce((a, b) => a + b, 0);
+      if (sum < 10) return;
+      SoundFX.pack();
+      // 將錢包內的角子總和減去 10 角，換成 1 枚 1元硬幣及標準最簡角子展示
+      const dollars = app.st.wallet.filter(v => v >= 10);
+      dollars.push(10);
+      dollars.sort((a, b) => b - a);
+      let remC = sum - 10;
+      const newCents = [];
+      [5, 2, 1].forEach(c => {
+        while (remC >= c) { newCents.push(c); remC -= c; }
+      });
+      app.st.wallet = [...dollars, ...newCents];
+      renderWorkspace();
+    };
+
+    window.pickFollowUp = function(choice) {
+      SoundFX.click();
+      app.st.followUpChoice = choice;
+      renderWorkspace();
+    };
+
+    window.checkStage4Final = function() {
+      const q = getCurrentQuestion();
+      if (app.mode === 'coins') {
+        const d = parseInt(document.getElementById('ansRemainD').value, 10);
+        const c = parseInt(document.getElementById('ansRemainC').value, 10);
+        if (Number.isNaN(d) || Number.isNaN(c)) return;
+
+        if (c >= 10) {
+          AntiGuess.recordWrong();
+          showVisualFeedback({
+            icon: '📦',
+            title: '剩餘角子滿 10 角需進位為 1 元！',
+            visualHTML: `<div class="text-xl font-black text-orange-700">你填寫了 ${c} 角（滿 10 角 = 1 元）</div>`,
+            message: '請點擊錢包右上方的「✨ 滿 10 角！打包變成 1 元整理錢包」按鈕，再填寫整理後的元和角！'
+          });
+          return;
+        }
+
+        const userCents = d * 10 + c;
+        const ansCents = q.remainDollars * 10 + q.remainCents;
+        if (userCents !== ansCents) {
+          AntiGuess.recordWrong();
+          const dir = userCents > ansCents ? '較小' : '較大';
+          showVisualFeedback({
+            title: '餘下金額尚未正確',
+            visualHTML: `<div class="text-xl font-black text-slate-800">你輸入了：${d} 元 ${c} 角</div>`,
+            message: `正確餘款比 ${d} 元 ${c} 角<b>${dir}</b>！請親眼清點上方「我的錢包」內剩餘的每一枚硬幣。`
+          });
+          return;
+        }
+
+        if (q.followUp) {
+          if (app.st.followUpChoice === null) {
+            showVisualFeedback({
+              title: '尚有一題未選擇',
+              visualHTML: `<div class="text-lg font-black text-sky-800">請點選「足夠」或「不足夠」</div>`,
+              message: `請比較餘下的 <b>${q.remainDollars} 元 ${q.remainCents} 角</b> 與 <b>${q.followUp.itemName}</b> 的售價！`
+            });
+            return;
+          }
+          if (app.st.followUpChoice !== q.followUp.isEnough) {
+            AntiGuess.recordWrong();
+            showVisualFeedback({
+              title: '足夠／不足夠判斷有誤',
+              visualHTML: `<div class="text-xl font-black text-slate-800">餘款：${q.remainDollars} 元 ${q.remainCents} 角 vs ${q.followUp.itemName}</div>`,
+              message: '請比較兩個金額的「元」部分：餘款比貨品售價多還是少？'
+            });
+            return;
+          }
+        }
+
+        awardWin(
+          q.id,
+          `做得好！你透過兌換小槌仔拆開大硬幣完成找續，準確算出還餘 <b>${q.remainDollars} 元 ${q.remainCents} 角</b>！`,
+          app.st.wallet.map(v => renderCoinSVG(v, 'w-11 h-11')).join('')
+        );
+      } else {
+        // 紙幣模式核對
+        const val = parseInt(document.getElementById('ansRemainNotes').value, 10);
+        if (Number.isNaN(val)) return;
+        if (val !== q.remainAmount) {
+          AntiGuess.recordWrong();
+          const dir = val > q.remainAmount ? '較小' : '較大';
+          showVisualFeedback({
+            title: '餘下金額尚未正確',
+            visualHTML: `<div class="text-xl font-black text-slate-800">你輸入了：${val} 元</div>`,
+            message: `正確餘款比 ${val} 元<b>${dir}</b>！請數一數上方「我的錢包」內剩餘的紙幣總額。`
+          });
+          return;
+        }
+        if (q.followUp) {
+          if (app.st.followUpChoice === null || app.st.followUpChoice !== q.followUp.isEnough) {
+            AntiGuess.recordWrong();
+            showVisualFeedback({
+              title: '請確認足夠或不足夠',
+              visualHTML: `<div class="text-xl font-black text-slate-800">餘下 ${q.remainAmount} 元 vs ${q.followUp.itemName}</div>`,
+              message: '請比較餘下的金額是否多於或等於該貨品的售價！'
+            });
+            return;
+          }
+        }
+        awardWin(
+          q.id,
+          `做得好！你成功拆鈔付清貨款，並點算出錢包餘下 <b>${q.remainAmount} 元</b>！`,
+          app.st.wallet.map(v => renderNoteSVG(v, 'w-18 h-10')).join('')
+        );
+      }
+    };
+
+    /*************************************************************************
+     * 九、全域事件綁定（模式切換、關卡切換、重設、過關彈窗、家長自訂題目）
+     *************************************************************************/
+    document.getElementById('modeCoinsBtn').addEventListener('click', () => {
+      if (app.mode === 'coins') return;
+      SoundFX.click();
+      app.mode = 'coins';
+      app.customQ2 = null;
+      app.qIndex = 0;
+      initQuestionState();
+    });
+
+    document.getElementById('modeNotesBtn').addEventListener('click', () => {
+      if (app.mode === 'notes') return;
+      SoundFX.click();
+      app.mode = 'notes';
+      app.customQ2 = null;
+      app.qIndex = 0;
+      initQuestionState();
+    });
+
+    document.getElementById('noteTierBasicBtn').addEventListener('click', () => {
+      SoundFX.click();
+      app.noteTier = 'basic';
+      app.customQ2 = null;
+      app.qIndex = 0;
+      initQuestionState();
+    });
+
+    document.getElementById('noteTierAdvBtn').addEventListener('click', () => {
+      SoundFX.click();
+      app.noteTier = 'adv';
+      app.customQ2 = null;
+      app.qIndex = 0;
+      initQuestionState();
+    });
+
+    document.querySelectorAll('.stage-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        app.stage = Number(btn.dataset.stage);
+        app.customQ2 = null;
+        app.qIndex = 0;
+        initQuestionState();
+      });
+    });
+
+    document.getElementById('resetQuestionBtn').addEventListener('click', () => {
+      SoundFX.click();
+      initQuestionState();
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      const m = SoundFX.toggle();
+      e.currentTarget.textContent = m ? '🔇' : '🔊';
+    });
+
+    document.getElementById('winReplayBtn').addEventListener('click', () => {
+      document.getElementById('winModal').classList.add('hidden');
+      initQuestionState();
+    });
+
+    document.getElementById('winNextBtn').addEventListener('click', () => {
+      document.getElementById('winModal').classList.add('hidden');
+      if (app.customQ2) {
+        app.customQ2 = null;
+        app.qIndex = 0;
+      } else {
+        const list = getActiveQuestionList();
+        app.qIndex = (app.qIndex + 1) % list.length;
+      }
+      initQuestionState();
+    });
+
+    // 家長自訂題目彈窗邏輯（第二關）
+    document.getElementById('openParentBtn').addEventListener('click', () => {
+      document.getElementById('parentError').classList.add('hidden');
+      if (app.mode === 'coins') {
+        document.getElementById('parentCoinBox').classList.remove('hidden');
+        document.getElementById('parentNoteBox').classList.add('hidden');
+      } else {
+        document.getElementById('parentCoinBox').classList.add('hidden');
+        document.getElementById('parentNoteBox').classList.remove('hidden');
+      }
+      document.getElementById('parentModal').classList.remove('hidden');
+    });
+
+    document.getElementById('closeParentModalBtn').addEventListener('click', () => {
+      document.getElementById('parentModal').classList.add('hidden');
+    });
+
+    document.getElementById('applyParentBtn').addEventListener('click', () => {
+      const errEl = document.getElementById('parentError');
+      errEl.classList.add('hidden');
+      const itemName = document.getElementById('customItemName').value.trim() || '自訂貨品';
+
+      if (app.mode === 'coins') {
+        const d = parseInt(document.getElementById('customDollars').value, 10) || 0;
+        const c = parseInt(document.getElementById('customCents').value, 10) || 0;
+        if (d < 0 || d > 30 || c < 0 || c > 9 || (d === 0 && c === 0)) {
+          errEl.textContent = '請輸入有效金額：0 至 30 元、0 至 9 角，且總額不可為 0。';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        app.customQ2 = {
+          id: `custom_c_${d}_${c}`,
+          amount: d * 10 + c,
+          item: itemName,
+          icon: '🛍️',
+          questionText: `購買「${itemName}」售 $${d}.${c}0（即 ${d} 元 ${c} 角），剛好付足售價，最少需要付硬幣多少枚？`
+        };
+      } else {
+        const amt = parseInt(document.getElementById('customNoteAmt').value, 10) || 0;
+        if (amt < 10 || amt > 2000 || amt % 10 !== 0) {
+          errEl.textContent = '請輸入 10 至 2000 之間，且為 10 的倍數（例如 180、460、1350）。';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (amt >= 500) app.noteTier = 'adv';
+        app.customQ2 = {
+          id: `custom_n_${amt}`,
+          amount: amt,
+          item: itemName,
+          icon: '🛍️',
+          questionText: `購買「${itemName}」售 $${amt}，剛好付足售價，最少需要付紙幣多少張？`
+        };
+      }
+
+      document.getElementById('parentModal').classList.add('hidden');
+      initQuestionState();
+    });
+
+    window.addEventListener('load', () => {
+      saveStars();
+      initQuestionState();
+    });
+  </script>
+</body>
+</html>
